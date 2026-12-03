@@ -39,6 +39,8 @@
   --ink-3: #86868b;         /* 只給圖示 */
   --line: #e8e8ed;          /* 細線 */
   --line-strong: #d2d2d7;   /* 輸入框外框 */
+  --field: #e5e5ea;         /* 輸入欄底色（比 --soft 深兩階，與頁面底色分得開） */
+  --field-line: #c7c7cc;    /* 輸入欄外框 */
   --accent: #0066cc;        /* 連結、引用、目前狀態 */
   --accent-fill: #0071e3;   /* 主要按鈕填色 */
   --accent-ink: #ffffff;    /* 主要按鈕上的字 */
@@ -65,7 +67,7 @@
   :root:not([data-theme="light"]) {
     --bg: #000000; --bg-blur: rgba(0, 0, 0, 0.85); --surface: #1c1c1e; --soft: #2c2c2e;
     --fg: #f5f5f7; --muted: #98989d; --faint: #98989d; --ink-3: #6e6e73;
-    --line: #2c2c2e; --line-strong: #38383a;
+    --line: #2c2c2e; --line-strong: #38383a; --field: #3a3a3c; --field-line: #545458;
     --accent: #2997ff; --accent-fill: #0071e3; --accent-ink: #ffffff; --accent-soft: #0b2a4a;
     --seal: #ff6a50; --note: #2a2614; --note-line: #2a2614; --mark: #5c4a00; --flash: #2e2600;
     --danger: #ff6b6b; --danger-soft: #3a1214; --warn: #ffb547; --warn-soft: #3a2a0c;
@@ -76,7 +78,7 @@
 :root[data-theme="dark"] {
   --bg: #000000; --bg-blur: rgba(0, 0, 0, 0.85); --surface: #1c1c1e; --soft: #2c2c2e;
   --fg: #f5f5f7; --muted: #98989d; --faint: #98989d; --ink-3: #6e6e73;
-  --line: #2c2c2e; --line-strong: #38383a;
+  --line: #2c2c2e; --line-strong: #38383a; --field: #3a3a3c; --field-line: #545458;
   --accent: #2997ff; --accent-fill: #0071e3; --accent-ink: #ffffff; --accent-soft: #0b2a4a;
   --seal: #ff6a50; --note: #2a2614; --note-line: #2a2614; --mark: #5c4a00; --flash: #2e2600;
     --danger: #ff6b6b; --danger-soft: #3a1214; --warn: #ffb547; --warn-soft: #3a2a0c;
@@ -92,7 +94,7 @@ input, select, textarea { font: inherit; color: var(--fg); background: var(--sur
 input[type="checkbox"] { accent-color: var(--accent-fill); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .wrap { max-width: 760px; margin: 0 auto; padding-inline: 24px; }
-.field { width: 100%; height: 36px; border: 0; border-radius: 12px; padding: 0 12px 0 36px; outline: none; background: var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2386868b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.6-3.6'/%3E%3C/svg%3E") no-repeat 12px 50%; font-size: 16px; -webkit-appearance: none; appearance: none; }
+.field { width: 100%; height: 36px; border: 0; border-radius: 12px; padding: 0 12px 0 36px; outline: none; box-shadow: inset 0 0 0 1px var(--field-line); background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2386868b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.6-3.6'/%3E%3C/svg%3E") no-repeat 12px 50%; font-size: 16px; -webkit-appearance: none; appearance: none; }
 .field::placeholder { color: var(--muted); opacity: 1; }
 .field:focus { box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft); }
 .field:focus-visible { outline: none; }
@@ -129,7 +131,7 @@ body:not(.notes-on) #mynotes { display: none; }
 .hero { max-width: 600px; margin: 0 auto; padding-block: clamp(40px, 9vh, 88px) 0; text-align: center; }
 .hero h1 { margin: 0; font: 700 48px/1.15 var(--sans); letter-spacing: -0.02em; text-wrap: balance; }
 .hero .sub { margin: 12px 0 0; color: var(--muted); font-size: 19px; line-height: 1.5; }
-.bigsearch { display: flex; align-items: center; gap: 8px; height: 56px; margin-top: 32px; padding: 0 8px 0 16px; background: var(--surface); border-radius: 18px; box-shadow: 0 0 0 1px var(--line); text-align: left; }
+.bigsearch { display: flex; align-items: center; gap: 8px; height: 56px; margin-top: 32px; padding: 0 8px 0 16px; background: var(--surface); border-radius: 18px; box-shadow: 0 0 0 1.5px var(--field-line); text-align: left; }
 .bigsearch:focus-within { box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft); }
 .bigsearch .mg { flex: none; color: var(--ink-3); }
 .bigsearch input { flex: 1 1 auto; min-width: 0; height: 44px; padding: 0; border: 0; outline: none; background: transparent; font-size: 17px; -webkit-appearance: none; appearance: none; }
@@ -498,7 +500,7 @@ body:not(.notes-on) .favbtn { display: none; }
 .homesec h2.sec { margin: 0 0 10px; text-align: center; }
 .casenote { padding-block: 8px 4px; border-bottom: 0; }
 /* 引用辨識頁 */
-.citeta { width: 100%; min-height: 140px; margin-top: 12px; border: 0; border-radius: 12px; padding: 12px 14px; font: 16px/1.7 var(--sans); resize: vertical; outline: none; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.citeta { width: 100%; min-height: 140px; margin-top: 12px; border: 0; border-radius: 12px; padding: 12px 14px; font: 16px/1.7 var(--sans); resize: vertical; outline: none; background: var(--surface); box-shadow: 0 0 0 1.5px var(--field-line); }
 .citeta:focus { box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft); }
 .citesum { margin: 16px 0 0; color: var(--muted); font-size: 14px; }
 .citesec { margin-top: 16px; padding: 4px 20px 12px; background: var(--surface); border-radius: 18px; }
@@ -4690,6 +4692,9 @@ $("#brand").onclick = () => activate(views.home);
     .offpanel .row .primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
     .offpanel .row button:disabled { opacity: .5; }
     .offpanel .progress { margin-top: 10px; }
+    .offpanel .wake { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; color: var(--fg); }
+    .offpanel .wake input { width: 18px; height: 18px; flex: none; }
+    .offpanel .wake .d { color: var(--muted); font-size: 13px; }
     @media (max-width: 600px) { body:not(.home) .offbtn .lbl { display: none; } body:not(.home) .offbtn { width: 40px; padding: 0; justify-content: center; } }
   `;
   document.head.appendChild(css);
@@ -4745,6 +4750,37 @@ $("#brand").onclick = () => activate(views.home);
     return s;
   }
 
+  /* 螢幕保持開啟（Wake Lock）：安裝到主畫面的 App 預設開啟，可在面板關掉（記在這台裝置）。
+     頁面隱藏時瀏覽器會自動釋放，回到前景再重新要求。iPhone 需 iOS 18.4 以上的主畫面 App 才有效。 */
+  const WAKE_KEY = "lawsearch.keepAwake";
+  const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const wakeSupported = "wakeLock" in navigator;
+  let wakeLock = null, wakeError = "";
+  const wakeWanted = () => {
+    let v = null;
+    try { v = localStorage.getItem(WAKE_KEY); } catch (e) {}
+    return v === null ? installed : v === "1";
+  };
+  async function acquireWake() {
+    if (!wakeSupported || !wakeWanted() || wakeLock || document.visibilityState !== "visible") return;
+    try {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeError = "";
+      wakeLock.addEventListener("release", () => { wakeLock = null; });
+    } catch (e) { wakeError = e && e.name ? e.name : "error"; }
+  }
+  async function releaseWake() {
+    if (wakeLock) { try { await wakeLock.release(); } catch (e) {} wakeLock = null; }
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") acquireWake(); });
+  // 有些瀏覽器要在使用者操作後才允許：第一次點擊時再試一次
+  document.addEventListener("pointerdown", () => { if (!wakeLock) acquireWake(); }, { once: true });
+  acquireWake();
+  const wakeRow = () => !wakeSupported
+    ? `<div class="wake"><span class="d">這個瀏覽器不支援讓螢幕保持開啟；可到手機設定延長「自動鎖定」時間。</span></div>`
+    : `<label class="wake"><input type="checkbox" data-off-wake ${wakeWanted() ? "checked" : ""}> 螢幕保持開啟
+        <span class="d">${wakeWanted() ? (wakeLock ? "（已啟用）" : wakeError ? "（這台裝置未允許）" : "") : "（較省電）"}</span></label>`;
+
   async function render(msg = "") {
     const s = await refreshBadge();
     const full = s.installed && s.total && s.files >= s.total;
@@ -4764,7 +4800,8 @@ $("#brand").onclick = () => activate(views.home);
         <button class="primary" data-off="download" ${!supported || busy || navigator.onLine === false || (full && !needsUpdate(s)) ? "disabled" : ""}>${needsUpdate(s) ? "更新資料" : full ? "已全部下載" : "下載全部法規"}</button>
         <button data-off="check" ${!supported || busy || navigator.onLine === false ? "disabled" : ""}>檢查更新</button>
         <button data-off="clear" ${!supported || busy || !s.files ? "disabled" : ""}>清除離線資料</button>
-      </div>`;
+      </div>
+      ${wakeRow()}`;
   }
 
   async function download() {
@@ -4810,6 +4847,12 @@ $("#brand").onclick = () => activate(views.home);
       await caches.delete(DATA);
       render("已清除離線資料（筆記不受影響）。");
     }
+  });
+  panel.addEventListener("change", async (e) => {
+    if (!e.target.matches("[data-off-wake]")) return;
+    try { localStorage.setItem(WAKE_KEY, e.target.checked ? "1" : "0"); } catch (err) {}
+    if (e.target.checked) await acquireWake(); else await releaseWake();
+    render();
   });
   btn.addEventListener("click", () => { panel.hidden = !panel.hidden; if (!panel.hidden) render(); });
   window.addEventListener("online", () => refreshBadge());
