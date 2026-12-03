@@ -4751,35 +4751,48 @@ $("#brand").onclick = () => activate(views.home);
   }
 
   /* 螢幕保持開啟（Wake Lock）：安裝到主畫面的 App 預設開啟，可在面板關掉（記在這台裝置）。
-     頁面隱藏時瀏覽器會自動釋放，回到前景再重新要求。iPhone 需 iOS 18.4 以上的主畫面 App 才有效。 */
+     iPhone（Safari）只在使用者點擊的當下允許要求，而觸控的「按下」不算點擊、要等「放開」（click、touchend）。
+     所以每次點擊時若尚未生效就再要求一次；頁面隱藏時系統會自動放開，回來後的下一次點擊再恢復。 */
   const WAKE_KEY = "lawsearch.keepAwake";
   const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const wakeSupported = "wakeLock" in navigator;
-  let wakeLock = null, wakeError = "";
+  let wakeLock = null, wakeError = "", wakePending = false, wakeTapped = false;
   const wakeWanted = () => {
     let v = null;
     try { v = localStorage.getItem(WAKE_KEY); } catch (e) {}
     return v === null ? installed : v === "1";
   };
-  async function acquireWake() {
-    if (!wakeSupported || !wakeWanted() || wakeLock || document.visibilityState !== "visible") return;
+  async function acquireWake(fromTap) {
+    if (!wakeSupported || !wakeWanted() || wakeLock || wakePending || document.visibilityState !== "visible") return;
+    if (fromTap) wakeTapped = true;
+    wakePending = true;
     try {
-      wakeLock = await navigator.wakeLock.request("screen");
+      // 要在點擊事件處理中同步呼叫 request（不可先 await 其他東西），iPhone 才視為使用者操作
+      const lock = await navigator.wakeLock.request("screen");
+      wakeLock = lock;
       wakeError = "";
-      wakeLock.addEventListener("release", () => { wakeLock = null; });
+      lock.addEventListener("release", () => { if (wakeLock === lock) wakeLock = null; if (!panel.hidden) render(); });
     } catch (e) { wakeError = e && e.name ? e.name : "error"; }
+    wakePending = false;
+    if (!panel.hidden) render();
   }
   async function releaseWake() {
-    if (wakeLock) { try { await wakeLock.release(); } catch (e) {} wakeLock = null; }
+    if (wakeLock) { const l = wakeLock; wakeLock = null; try { await l.release(); } catch (e) {} }
   }
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") acquireWake(); });
-  // 有些瀏覽器要在使用者操作後才允許：第一次點擊時再試一次
-  document.addEventListener("pointerdown", () => { if (!wakeLock) acquireWake(); }, { once: true });
-  acquireWake();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") acquireWake(false); });
+  for (const ev of ["click", "touchend", "keydown"]) document.addEventListener(ev, () => { if (!wakeLock) acquireWake(true); }, { capture: true, passive: true });
+  acquireWake(false);
+  const wakeState = () => {
+    if (!wakeWanted()) return "（較省電）";
+    if (wakeLock) return "（已啟用）";
+    if (wakePending) return "（啟用中…）";
+    if (wakeError && wakeTapped) return "（這台裝置未允許）";
+    return "（點一下畫面任何地方即可啟用）";
+  };
   const wakeRow = () => !wakeSupported
     ? `<div class="wake"><span class="d">這個瀏覽器不支援讓螢幕保持開啟；可到手機設定延長「自動鎖定」時間。</span></div>`
     : `<label class="wake"><input type="checkbox" data-off-wake ${wakeWanted() ? "checked" : ""}> 螢幕保持開啟
-        <span class="d">${wakeWanted() ? (wakeLock ? "（已啟用）" : wakeError ? "（這台裝置未允許）" : "") : "（較省電）"}</span></label>`;
+        <span class="d">${wakeState()}</span></label>`;
 
   async function render(msg = "") {
     const s = await refreshBadge();
@@ -4851,7 +4864,7 @@ $("#brand").onclick = () => activate(views.home);
   panel.addEventListener("change", async (e) => {
     if (!e.target.matches("[data-off-wake]")) return;
     try { localStorage.setItem(WAKE_KEY, e.target.checked ? "1" : "0"); } catch (err) {}
-    if (e.target.checked) await acquireWake(); else await releaseWake();
+    if (e.target.checked) await acquireWake(true); else await releaseWake();
     render();
   });
   btn.addEventListener("click", () => { panel.hidden = !panel.hidden; if (!panel.hidden) render(); });
