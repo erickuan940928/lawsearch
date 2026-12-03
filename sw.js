@@ -1,6 +1,6 @@
 // 法規查詢離線版 Service Worker
 // 頁面外殼：有網路時取最新、離線時用快取；法規資料：先用快取（由頁面「下載全部」或瀏覽時存入）。
-const SHELL = "lawsearch-shell-2e8732b67f";
+const SHELL = "lawsearch-shell-7c11a01a91";
 const DATA = "lawsearch-data";
 const FONTS = "lawsearch-fonts";
 const SHELL_FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];

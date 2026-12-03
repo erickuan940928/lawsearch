@@ -598,6 +598,62 @@ body:not(.notes-on) .favbtn { display: none; }
   body.printing .eff { border: 1px solid #000; background: none !important; color: #000 !important; }
 }
 @media (prefers-reduced-motion: reduce) { .art, .progress i { transition: none; } }
+
+/* ===== 2026-12 介面調整 ===== */
+.guide { margin-top: 40px; }
+.tipline { margin: 0; font-size: 15px; line-height: 1.8; color: var(--muted); text-align: center; text-wrap: balance; }
+.tipline .ref, .tipline .term { color: var(--accent); }
+.tipline .term { color: var(--fg); }
+/* 搜尋：篩選收合 */
+.fbox { margin: 4px 0 8px; }
+.fbox > summary { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px; border-radius: 980px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); font-size: 14px; cursor: pointer; list-style: none; }
+.fbox > summary::-webkit-details-marker { display: none; }
+.fbox > summary::before { content: ""; width: 14px; height: 14px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 6h16M7 12h10M10 18h4'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M4 6h16M7 12h10M10 18h4'/%3E%3C/svg%3E") center/contain no-repeat; }
+.fbox > summary .fsum { color: var(--muted); font-size: 13px; }
+.fbox > summary:hover { color: var(--accent); }
+.fbox[open] > summary { background: var(--accent-soft); color: var(--accent); box-shadow: none; }
+.fbox .filters { margin-top: 12px; }
+/* 法規頁：工具列上的法規名稱與目前章節 */
+.chap, .art { scroll-margin-top: calc(var(--hh) + 104px); }
+@media (max-width: 600px) { .chap, .art { scroll-margin-top: calc(var(--hh) + 136px); } }
+.lawctx { flex: 1 0 100%; display: flex; align-items: baseline; gap: 10px; min-width: 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+.lawctx b { flex: none; font: 600 15px/1.4 var(--sans); color: var(--fg); }
+.lawctx .ctxpath { overflow: hidden; text-overflow: ellipsis; }
+/* 剛跳到的條文 */
+.art.hit .artno::after { content: "剛跳到這一條"; display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 6px; background: var(--flash); font: 500 12px/20px var(--sans); color: var(--fg); vertical-align: 2px; }
+body.printing .art.hit .artno::after { display: none; }
+@media print { .art.hit .artno::after { display: none; } }
+/* 條文操作：常用的留在外面，其餘收進「⋯」 */
+.artacts { align-items: center; }
+.artacts > button { height: 28px; padding: 0 10px; border-radius: 980px; color: var(--accent) !important; }
+.artacts > button:hover { background: var(--accent-soft); }
+.actmenu { position: relative; }
+.actmenu > summary { display: flex; align-items: center; justify-content: center; width: 32px; height: 28px; border-radius: 980px; color: var(--muted); cursor: pointer; list-style: none; }
+.actmenu > summary::-webkit-details-marker { display: none; }
+.actmenu > summary:hover, .actmenu[open] > summary { background: var(--soft); color: var(--fg); }
+.actlist { position: absolute; right: 0; top: calc(100% + 4px); z-index: 12; display: flex; flex-direction: column; min-width: 180px; padding: 6px; background: var(--surface); border-radius: 12px; box-shadow: var(--pop-shadow), 0 0 0 1px var(--line); }
+.actlist > * { display: block; padding: 10px 12px; border-radius: 8px; font-size: 15px; line-height: 1.4; text-align: left; color: var(--fg) !important; }
+.actlist > *:hover { background: var(--soft); }
+.actlist .notebtn.has { color: var(--accent) !important; }
+/* 更新說明 */
+.whatsnew { border: 0; padding: 0; width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 48px); border-radius: 18px; background: var(--surface); color: var(--fg); box-shadow: var(--pop-shadow); }
+.whatsnew::backdrop { background: rgba(0, 0, 0, 0.32); }
+.whatsnew .wn { display: flex; flex-direction: column; max-height: calc(100vh - 48px); padding: 22px 20px 16px; }
+.whatsnew h2 { margin: 0; font: 700 22px/1.35 var(--sans); }
+.whatsnew .wd { margin: 4px 0 8px; font-size: 13px; color: var(--muted); }
+.whatsnew ul { margin: 0; padding: 0; list-style: none; overflow: auto; }
+.whatsnew li { padding: 12px 0; font-size: 15px; line-height: 1.6; color: var(--muted); }
+.whatsnew li + li { box-shadow: 0 -1px 0 var(--line); }
+.whatsnew li b { display: block; color: var(--fg); font-weight: 600; }
+.whatsnew .wok { flex: none; margin-top: 14px; height: 44px; border-radius: 980px; background: var(--accent-fill); color: var(--accent-ink); font-size: 16px; font-weight: 600; }
+@media (max-width: 600px) {
+  .bar { gap: 6px; }
+  .mynotes, body:not(.home) .mynotes { flex-direction: column; gap: 2px; width: auto; min-width: 44px; height: 44px; padding: 0 2px; opacity: 1; }
+  .mynotes svg, body:not(.home) .mynotes svg { display: block; }
+  .mynotes .lbl, body:not(.home) .mynotes .lbl { display: block; font-size: 10px; line-height: 1; }
+  .caseshdr ~ .mynotes, .caseshdr ~ .offbtn { margin-left: 0; }
+  .artacts { margin-left: auto; width: auto; justify-content: flex-end; }
+}
 </style>
 
 <header id="hdr">
@@ -1925,10 +1981,10 @@ const HELP = {
         { ex: { type: "ref", law: "民法", n: "100", text: "第一百條" }, title: "引用條文", desc: "點一下預覽，再點一次前往。" },
         { ex: { type: "ref", law: "民法", n: "100", text: "第一百條", apply: true }, title: "準用規定", desc: "加粗並標示「準用」。" },
         { ex: { type: "term", text: "法律行為" }, title: "法律用語", desc: "點一下看司法院裁判書用語辭典的解釋；法規頁的「標示難詞」可以關掉虛線。" },
-        { ex: { type: "text", text: "項次 Ⅰ Ⅱ／1 2" }, title: "項次", desc: "法規頁可切換項次的顯示方式。" },
+        { ex: { type: "text", text: "項次樣式 Ⅰ Ⅱ／1 2" }, title: "項次樣式", desc: "法規頁可切換項次的顯示方式。" },
         { ex: { type: "text", text: "複製・筆記・沿革" }, title: "每條的動作", desc: "複製、筆記、沿革（修正前的條文）、相關判解、被引用・被準用、原文（全國法規資料庫）。" },
         { ex: { type: "text", text: "授權依據" }, title: "授權母法與子法", desc: "命令的法規頁寫出授權依據（例如「監獄行刑法第115條第3項」），授權來自另一部命令時列出整條鏈；條文旁的「子法 N」列出依該條訂定的命令，法規頁上方可看全部子法。只採第1條寫明「依…第N條訂定」且該條存在者：該條有授權用語為「授權」；沒有授權用語的標灰色「依據」（子法第1條稱依本條訂定，本條沒有授權訂定命令的文字），兩者分開列。已廢止的命令不列。" },
-        { ex: { type: "text", text: "時點" }, title: "某日有效的條文", desc: "法規頁按「時點」選一個日期，整部法規改顯示當日有效的條文，並寫出施行日與依據；以施行日為準，公布後、施行前仍是舊版。命令沒有沿革，不提供。" },
+        { ex: { type: "text", text: "歷史版本" }, title: "某日有效的條文", desc: "法規頁按「歷史版本」選一個日期，整部法規改顯示當日有效的條文，並寫出施行日與依據；以施行日為準，公布後、施行前仍是舊版。命令沒有沿革，不提供。" },
         { ex: { type: "text", text: "比較" }, title: "新舊條文比較", desc: "在「沿革」勾選兩個版本，逐字標出刪除與新增，附新版的修正理由；可忽略用語統一（左列→下列、台→臺、國字數字、標點）。" },
         { ex: { type: "text", text: "罪名索引" }, title: "罪名索引與法定刑", desc: "首頁或刑法法規頁的「罪名索引」：刑法分則各罪的法定刑，以章名加條項表示（如「傷害罪章 第277條第1項」）；同一項有不同法定刑時分前段、後段，「亦同」沿用前一分句，未遂犯罰之的條文標「罰未遂」；舊幣值的罰金依刑法施行法第1條之1換算。" },
         { ex: { type: "text", text: "推算" }, title: "五項推算", desc: "罪名索引每列的「推算」：依法定刑推算告訴乃論、追訴權時效、易科罰金、強制辯護、得否上訴第三審，結果分是、否、附條件，並附依據條文原文。列舉（須告訴乃論的條文、準用、刑事訴訟法第376條各款）從現行條文讀取；所依條文一修正就停用該項並提示。依現行條文推算，行為時法不同者依刑法第2條比較，追訴權時效另參刑法施行法第8條之1、第8條之2。" },
@@ -2205,11 +2261,7 @@ function renderHome() {
       </div></div>
     </div>
     <section class="guide" aria-label="條文怎麼看">
-      <dl class="legend">
-        <div><dt><span class="ref">第一百條</span></dt><dd><b>引用條文</b><span class="d">點一下預覽，再點前往</span></dd></div>
-        <div><dt><span class="ref apply">第一百條</span></dt><dd><b>準用規定</b><span class="d">加粗並標示「準用」</span></dd></div>
-        <div><dt><span class="term">法律行為</span></dt><dd><b>法律用語</b><span class="d">點一下看用語辭典解釋</span></dd></div>
-      </dl>
+      <p class="tipline">小提示：<span class="ref">藍字條號</span>點一下可預覽；<span class="ref apply">粗體</span>是準用規定；<span class="term">虛線詞</span>點一下看用語解釋。</p>
       <p class="helplink"><a href="#" data-crimes>刑法罪名索引與法定刑 ›</a>　<a href="#" data-help="">完整使用說明 ›</a></p>
     </section>`;
   views.home.el.querySelector(".hero").insertAdjacentHTML("beforeend", `<div id="homelists"></div>`);
@@ -2289,7 +2341,7 @@ async function searchArticles(terms, level, ab, onProgress, Q = null) {
       const text = [];
       arts.forEach((a, seq) => {
         if (a.length < 3) return;
-        if (headArts.has(a[0])) add(a, seq, "標題", 0);
+        if (headArts.has(a[0])) add(a, seq, "章節命中", 0);
         else if (adv ? LawCore.queryMatch(normOf(a), Q, a[2]) : LawCore.matchAll(normOf(a), nt)) text.push([a, seq]);
       });
       text.forEach(([a, seq]) => add(a, seq, "", 0));
@@ -2343,7 +2395,7 @@ async function runSearch(v) {
       <span>${page} / ${pages}</span>${page < pages ? `<button class="linkbtn" data-page="${page + 1}">下一頁 →</button>` : ""}</div>`;
   };
   const headPaths = (g, max) => g.heads.length
-    ? `<div class="hpath">${g.heads.slice(0, max).map((pth) => `<span>章節：${[g.e.name, ...pth].map(esc).join(" › ")}</span>`).join("")}</div>` : "";
+    ? `<div class="hpath">${g.heads.slice(0, max).map((pth) => `<span>章節：${[g.e.name, ...pth].map((x) => highlight(x, terms)).join(" › ")}</span>`).join("")}</div>` : "";
   const PREVIEW = 3;
   const groupHTML = (g, all) => `<section class="sgroup">
       <div class="sgh"><button class="t" data-go="${esc(g.e.p)}">${esc(g.e.name)}</button>
@@ -2369,16 +2421,18 @@ async function runSearch(v) {
   }
   if (cloc) h += `<button class="locate" data-case="${esc(cloc.id)}"><b>直接前往</b>${esc(caseFull(cloc))} →</button>`;
   if (loc) h += `<button class="locate" data-go="${esc(loc.law.p)}" data-no="${esc(loc.no)}" data-cite='${esc(JSON.stringify(loc.cite))}'><b>直接前往</b>${esc(loc.law.name)} ${esc(citeText(loc.cite))} →</button>`;
-  h += `<nav class="tabs">
+  const LVNAME = { law: "憲法、法律", all: "全部（含命令）", order: "只有命令" };
+  h += `<div id="sctl"${(loc || cloc) && !laws.length && t === "all" ? " hidden" : ""}><nav class="tabs">
       <button data-t="all" class="${t === "all" ? "on" : ""}">全部</button>
       <button data-t="law" class="${t === "law" ? "on" : ""}">法規名稱（${laws.length}）</button>
       <button data-t="article" class="${t === "article" ? "on" : ""}" id="arttab">條文內容（…）</button></nav>
+    <details class="fbox"${cat || ab || level !== "law" ? " open" : ""}><summary>篩選與進階搜尋<span class="fsum">${LVNAME[level] || ""}${ab ? "・含已廢止" : ""}</span></summary>
     <div class="filters">
       <label>範圍 <select id="flevel"><option value="law">憲法、法律</option><option value="all">全部（含命令）</option><option value="order">只有命令</option></select></label>
       ${level === "law" ? `<button class="linkbtn" id="addorder">也搜尋命令${orderDownloadMB() ? `（需下載約 ${orderDownloadMB()}MB）` : ""}</button>` : ""}
       <label><input type="checkbox" id="fab" ${ab ? "checked" : ""}> 含已廢止</label>
       <span id="fcat"></span></div>
-    <p class="synhint">進階：<code>甲 OR 乙</code>（或 <code>甲|乙</code>）任一、<code>-丙</code> 排除、<code>"完整片語"</code>、<code>同項:甲 乙</code> 出現在同一項；全形符號也可以。<a href="#" data-help="search">說明</a></p>`;
+    <p class="synhint">進階：<code>甲 OR 乙</code>（或 <code>甲|乙</code>）任一、<code>-丙</code> 排除、<code>"完整片語"</code>、<code>同項:甲 乙</code> 出現在同一項；全形符號也可以。<a href="#" data-help="search">說明</a></p></details></div>`;
   if (t === "law") h += (laws.length ? lawList(laws.slice((page - 1) * 20, page * 20)) : `<div class="empty">查無符合的法規名稱</div>`) + pager(laws.length);
   else if (t === "all" && laws.length) h += `<h2 class="sec">法規名稱</h2>` + lawList(laws.slice(0, 8)) +
     (laws.length > 8 ? `<button class="more" data-t="law">查看全部 ${laws.length} 部法規 →</button>` : "");
@@ -2407,6 +2461,7 @@ async function runSearch(v) {
   }
   const total = groups.reduce((s, g) => s + g.n, 0);
   $("#arttab", box).textContent = `條文內容（${total}）`;
+  if (total && $("#sctl", box)) $("#sctl", box).hidden = false;
   // 主管機關篩選
   const cats = new Map();
   for (const g of groups) cats.set(g.cat, (cats.get(g.cat) || 0) + 1);
@@ -2427,10 +2482,10 @@ async function runSearch(v) {
     } else r += `<div class="empty">這部法規沒有符合的條文</div>`;
   } else if (shown.length) {
     // 上方先列各法規命中數（點了只看該法規），下面依法規分組、每組顯示前幾筆
-    const CHIPS = 12;
+    const CHIPS = 6;
     const chip = (g) => `<button class="schip" data-law="${esc(g.e.p)}">${esc(g.e.name)}<b>${g.n}</b></button>`;
     r += `<h2 class="sec">條文內容・${shown.length} 部法規、${shown.reduce((s, g) => s + g.n, 0)} 筆${canExport() ? `<button class="csvbtn" data-csv>匯出 CSV</button>` : ""}</h2>
-      <div class="schips">${shown.slice(0, CHIPS).map(chip).join("")}${shown.length > CHIPS ? `<button class="schip more" data-morechips>其餘 ${shown.length - CHIPS} 部…</button><span class="schips-rest" hidden>${shown.slice(CHIPS).map(chip).join("")}</span>` : ""}</div>`;
+      <div class="schips">${shown.slice(0, CHIPS).map(chip).join("")}${shown.length > CHIPS ? `<button class="schip more" data-morechips>更多 ${shown.length - CHIPS} 部</button><span class="schips-rest" hidden>${shown.slice(CHIPS).map(chip).join("")}</span>` : ""}</div>`;
     const G = t === "all" ? 8 : shown.length;
     r += shown.slice(0, G).map((g) => groupHTML(g, false)).join("");
     if (shown.length > G) r += `<button class="more" data-t="article">查看全部 ${shown.length} 部法規的條文 →</button>`;
@@ -2566,13 +2621,15 @@ function articleHTML(a, law, terms, bc) {
       ${badges}
       ${refs && refs.some((r) => r[4]) ? '<span class="tag">含準用</span>' : ""}
       <span class="artacts">
+        ${ncase ? `<button data-cases="${esc(no)}">相關判解 ${ncase}</button>` : ""}
+        ${backTxt ? `<button data-back="${esc(no)}">${backTxt}</button>` : ""}
+        <details class="actmenu"><summary aria-label="更多操作：複製、筆記、沿革、原文" title="更多操作"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="actlist">
         <button data-copy="${esc(no)}" title="複製引用、連結或列印本條">複製</button>
         <button class="notebtn" data-note>筆記</button>
         ${histButton(law.p, no)}
-        ${ncase ? `<button data-cases="${esc(no)}">相關判解 ${ncase}</button>` : ""}
-        ${backTxt ? `<button data-back="${esc(no)}">${backTxt}</button>` : ""}
         ${nsub ? `<button data-subs="${esc(no)}" title="依本條授權訂定的命令">子法 ${nsub}</button>` : ""}
-        <a href="${MOJ}LawSingle.aspx?pcode=${encodeURIComponent(law.p)}&flno=${encodeURIComponent(no)}" target="_blank" rel="noopener">原文</a>
+        <a href="${MOJ}LawSingle.aspx?pcode=${encodeURIComponent(law.p)}&flno=${encodeURIComponent(no)}" target="_blank" rel="noopener">全國法規資料庫原文</a>
+        </div></details>
       </span>
     </div>
     ${notes}
@@ -2725,11 +2782,12 @@ function buildLawPage(tab) {
     <div class="notes hist" hidden>${esc(law.h)}</div>
     ${notes ? `<div class="notes">${esc(notes)}</div>` : ""}
     <div class="lawtools">
+      <div class="lawctx" hidden><b>${esc(law.name)}</b><span class="ctxpath"></span></div>
       <input class="field lq" type="search" placeholder="在本法規中搜尋，或輸入條號" autocomplete="off" aria-label="在本法規中搜尋">
       <span class="cnt"></span>
       <label class="cnt termlbl" title="在難懂的法律用語加上點狀底線"><input type="checkbox" class="termtg" ${showTerms ? "checked" : ""}> 標示難詞</label>
-      <button class="cnt pnotg" data-pno title="切換項次顯示方式">項次 ${pnoRoman ? "Ⅰ Ⅱ" : "1 2"}</button>
-      <button class="cnt asoftg" data-asof title="查看過去某日有效的條文">時點</button>
+      <button class="cnt pnotg" data-pno title="切換項次顯示方式">項次樣式 ${pnoRoman ? "Ⅰ Ⅱ" : "1 2"}</button>
+      <button class="cnt asoftg" data-asof title="查看過去某日有效的條文">歷史版本</button>
       ${tab.p === CRIM_P ? `<button class="cnt" data-crimes title="刑法分則各罪的法定刑">罪名索引</button>` : ""}
     </div>
     <div class="asofbar" hidden></div>
@@ -2771,9 +2829,11 @@ function focusArticle(tab, no, no2, cite) {
   if (!el && tab.filter) { $(".lq", tab.el).value = tab.filter = ""; renderLawBody(tab); el = findArt(tab, no); }
   if (!el) { toast(`${tab.law.name} 查無第 ${no} 條（可能已刪除或條號變更）`); return; }
   el.scrollIntoView({ block: "start" });
+  tab.el.querySelectorAll(".art.hit").forEach((x) => x.classList.remove("hit"));
+  el.classList.add("hit");
   const els = no2 ? articleRange(tab.law, no, no2).map((a) => findArt(tab, a[0])).filter(Boolean) : [el];
   els.forEach((x) => x.classList.add("flash"));
-  setTimeout(() => els.forEach((x) => x.classList.remove("flash")), 400);
+  setTimeout(() => els.forEach((x) => x.classList.remove("flash")), 1600);
   if (cite && (cite.para || cite.item)) flashCite(el, cite);
   syncRoute(no, true);
 }
@@ -3193,7 +3253,7 @@ document.addEventListener("click", (e) => {
     pnoRoman = !pnoRoman;
     try { localStorage.setItem("lawsearch.pno", pnoRoman ? "roman" : "arabic"); } catch (err) { /* 略過 */ }
     const y = window.scrollY;
-    for (const t of tabs) if (t.law && !t.isCase) { renderLawBody(t); $(".pnotg", t.el).textContent = `項次 ${pnoRoman ? "Ⅰ Ⅱ" : "1 2"}`; }
+    for (const t of tabs) if (t.law && !t.isCase) { renderLawBody(t); $(".pnotg", t.el).textContent = `項次樣式 ${pnoRoman ? "Ⅰ Ⅱ" : "1 2"}`; }
     window.scrollTo(0, y);
     return;
   }
@@ -4664,10 +4724,81 @@ $("#brand").onclick = () => activate(views.home);
   }
   initNotes();
 })();
+
+/* ---------- 2026-12 介面調整：「⋯」選單、工具列章節、更新說明 ---------- */
+document.addEventListener("click", (e) => {
+  const inMenu = e.target.closest(".actmenu");
+  document.querySelectorAll(".actmenu[open]").forEach((d) => { if (d !== inMenu) d.open = false; });
+  if (inMenu && e.target.closest(".actlist > *")) inMenu.open = false;
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll(".actmenu[open]").forEach((d) => (d.open = false)); });
+(() => {
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const sec = document.querySelector("#app > section:not([hidden])");
+    const tools = sec && sec.querySelector(".lawtools");
+    const ctx = tools && tools.querySelector(".lawctx");
+    if (!ctx) return;
+    const head = sec.querySelector(".lawhead");
+    const tb = tools.getBoundingClientRect();
+    const show = !!head && head.getBoundingClientRect().bottom < tb.top + 4;
+    if (ctx.hidden === show) ctx.hidden = !show;
+    if (!show) return;
+    const line = tools.getBoundingClientRect().bottom + 8;
+    const stack = [];
+    for (const c of sec.querySelectorAll(".chap")) {
+      if (c.getBoundingClientRect().top > line) break;
+      const lv = +((c.className.match(/\bl(\d+)\b/) || [])[1] || 1);
+      stack.length = Math.min(stack.length, lv - 1);
+      stack[lv - 1] = c.textContent.trim();
+    }
+    const txt = stack.filter(Boolean).join(" › ");
+    const el = ctx.querySelector(".ctxpath");
+    if (el.textContent !== txt) el.textContent = txt;
+  };
+  const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  addEventListener("scroll", req, { passive: true });
+  addEventListener("resize", req);
+  document.addEventListener("click", () => setTimeout(req, 50));
+})();
+(() => {
+  // 每次改版改 VER 與 ITEMS；用過本站的人第一次開啟新版時顯示一次（從沒用過的人不顯示）
+  const VER = "2026-12-03";
+  const KEY = "lawsearch.whatsnew";
+  const app = !!window.LAWSEARCH_STANDALONE;
+  const ITEMS = [
+    app && ["恆亮模式", "查條文時螢幕不會自動變暗。安裝到主畫面後預設開啟，可在右上角「離線版」面板關閉。"],
+    app && ["離線版按鈕更清楚", "右上角改成「下載離線版」，下載完成後顯示「已可離線」，不再用紅點表示。"],
+    ["搜到條號就直接給你那一條", "搜尋「民法184」這類條號時，只顯示前往按鈕，不再出現 0 筆的分頁與篩選。"],
+    ["篩選收起來了", "範圍、主管機關與進階語法收進「篩選與進階搜尋」，結果更早出現；命中的章節名稱也會標出關鍵字，「標題」改叫「章節命中」。"],
+    ["條文頁上方顯示所在章節", "往下捲時，工具列會顯示法規名稱與目前的編章節；從搜尋跳過去的條文會標示「剛跳到這一條」。"],
+    ["每條的操作收進「⋯」", "複製、筆記、沿革、原文收進每條右邊的「⋯」，外面只留相關判解與被引用。"],
+    ["手機選單加上文字", "手機上方的圖示下面加了「判解」「引用辨識」等字。"],
+    ["按鈕改名", "「時點」改叫「歷史版本」，「項次」改叫「項次樣式」。"],
+  ].filter(Boolean);
+  let seen = null, used = false;
+  try {
+    seen = localStorage.getItem(KEY);
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k !== KEY && k.startsWith("lawsearch.")) { used = true; break; } }
+  } catch (e) { return; }
+  if (seen === VER) return;
+  const save = () => { try { localStorage.setItem(KEY, VER); } catch (e) {} };
+  if (!used) { save(); return; }
+  const dlg = document.createElement("dialog");
+  dlg.className = "whatsnew";
+  dlg.setAttribute("aria-labelledby", "wnh");
+  dlg.innerHTML = `<div class="wn"><h2 id="wnh">這次更新了什麼</h2><p class="wd">${VER.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1 年 $2 月 $3 日")}</p>
+    <ul>${ITEMS.map(([t, d]) => `<li><b>${t}</b>${d}</li>`).join("")}</ul>
+    <button type="button" class="wok" autofocus>知道了</button></div>`;
+  dlg.querySelector(".wok").onclick = () => { save(); dlg.close(); };
+  dlg.addEventListener("cancel", save);
+  dlg.addEventListener("close", () => { save(); dlg.remove(); });
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) { save(); dlg.close(); } });
+  const open = () => { document.body.appendChild(dlg); if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); };
+  setTimeout(open, 800);
+})();
 </script>
-
-
-
 
 <script>
 /* ---------- 離線版：Service Worker 與「離線資料」面板（只在 build_pwa.py 產生的獨立 App 中） ---------- */
@@ -4679,10 +4810,8 @@ $("#brand").onclick = () => activate(views.home);
 
   const css = document.createElement("style");
   css.textContent = `
-    .offbtn { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 40px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); font-size: 14px; font-weight: 500; white-space: nowrap; position: relative; }
-    .offbtn:hover { border-color: var(--accent); color: var(--accent); }
-    .offbtn .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--seal); }
-    .offbtn.ok .dot { background: #2e7d4f; }
+    /* 「下載離線版／已可離線」：與頁首其他按鈕同樣式（mynotes），手機上是圖示＋下方文字；不用紅點 */
+    .offbtn.ok { color: var(--accent); opacity: 1; }
     .offpanel { position: fixed; z-index: 30; inset: auto 16px calc(env(safe-area-inset-bottom, 0px) + 16px) 16px; max-width: 460px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 16px; box-shadow: 0 18px 40px -12px var(--shadow); padding: 16px 18px; font-size: 15px; }
     .offpanel h2 { margin: 0 0 6px; font: 700 18px/1.4 var(--serif); display: flex; justify-content: space-between; align-items: center; }
     .offpanel .x { width: 32px; height: 32px; border-radius: 999px; color: var(--muted); font-size: 18px; }
@@ -4695,21 +4824,22 @@ $("#brand").onclick = () => activate(views.home);
     .offpanel .wake { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; color: var(--fg); }
     .offpanel .wake input { width: 18px; height: 18px; flex: none; }
     .offpanel .wake .d { color: var(--muted); font-size: 13px; }
-    @media (max-width: 600px) { body:not(.home) .offbtn .lbl { display: none; } body:not(.home) .offbtn { width: 40px; padding: 0; justify-content: center; } }
   `;
   document.head.appendChild(css);
 
+  const ICON_DL = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>`;
+  const ICON_OK = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 10"/></svg>`;
   const btn = document.createElement("button");
-  btn.className = "offbtn";
-  btn.setAttribute("aria-label", "離線資料");
-  btn.innerHTML = `<span class="dot" aria-hidden="true"></span><span class="lbl">離線</span>`;
+  btn.className = "mynotes offbtn";
+  btn.setAttribute("aria-label", "離線版");
+  btn.innerHTML = `${ICON_DL}<span class="lbl">下載離線版</span>`;
   document.getElementById("mynotes").before(btn);
 
   const panel = document.createElement("div");
   panel.className = "offpanel";
   panel.hidden = true;
   panel.setAttribute("role", "dialog");
-  panel.setAttribute("aria-label", "離線資料");
+  panel.setAttribute("aria-label", "離線版");
   document.body.appendChild(panel);
 
   let remote = null;   // 網站上的資料版本
@@ -4745,8 +4875,10 @@ $("#brand").onclick = () => activate(views.home);
   async function refreshBadge() {
     const s = await status();
     const full = s.installed && s.total && s.files >= s.total;
-    btn.classList.toggle("ok", !!full && !needsUpdate(s));
-    btn.querySelector(".lbl").textContent = navigator.onLine === false ? "離線中" : needsUpdate(s) ? "有更新" : full ? "可離線" : "離線";
+    const ok = !!full && !needsUpdate(s);
+    btn.classList.toggle("ok", ok);
+    const label = needsUpdate(s) ? "有更新" : full ? "已可離線" : navigator.onLine === false ? "離線中" : "下載離線版";
+    if (btn.querySelector(".lbl").textContent !== label) btn.innerHTML = `${ok ? ICON_OK : ICON_DL}<span class="lbl">${label}</span>`;
     return s;
   }
 
@@ -4804,7 +4936,7 @@ $("#brand").onclick = () => activate(views.home);
     else if (full) state = `全部法規已存在這台裝置，沒有網路也能查詢${mb}。`;
     else state = `已下載 ${s.files}／${s.total || "?"} 個資料檔${mb}。全部下載約 56MB（含判解與條文沿革），建議在 Wi-Fi 下進行。`;
     panel.innerHTML = `
-      <h2>離線資料<button class="x" data-off="close" aria-label="關閉">×</button></h2>
+      <h2>離線版<button class="x" data-off="close" aria-label="關閉">×</button></h2>
       <p>${state}</p>
       <p>${navigator.onLine === false ? "目前沒有網路：用語辭典與「原文」連結暫時無法使用。" : "看過的法規會自動存起來；下載全部後，所有法規都能離線查詢。"}</p>
       ${msg ? `<p>${msg}</p>` : ""}
