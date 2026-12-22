@@ -19,6 +19,7 @@
 
 
 <title>法規查詢系統</title>
+<meta name="claude:search" content="台灣法規查詢系統：查全國法律與命令的條文、修法沿革與立法理由，以及大法官解釋、憲法法庭判決和大法庭裁定。可用法規名稱、簡稱或條號搜尋（例如「民184」），點條文裡的引用會跳到該條，也能寫筆記、貼上文字辨識引用。淺灰底、白卡片的簡約版面，手機與深色模式都適用。類似六法全書或法條查詢 App。">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&amp;display=swap">
 <style>
 /* 簡約版面：系統灰底、白卡、單一藍色互動色；用明暗分層而不用框線；介面用系統黑體，只有條文用宋體
@@ -1053,6 +1054,25 @@ const LawCore = (() => {
   // 款、目的行首（一、 （一） 1.）；與網頁排版相同
   const ITEM_RE = /^[　\s]*([一二三四五六七八九十百]+、|（[一二三四五六七八九十百]+）|\([一二三四五六七八九十]+\)|[0-9０-９]+[.、．])/;
   const END_RE = /[。：；:;！？」』）)]\s*$/;
+  /* 大法庭裁定的原文以固定寬度斷行：回傳每一行是否要接在上一行後面。
+     只有寫滿整行的才是硬斷行；字號、當事人、標題、法官姓名這些短行各自成段。 */
+  const WRAP_HEAD_RE = /^[\s　]*(?:[壹貳參肆伍陸柒捌玖拾]+、|[㈠-㈩⒈-⒛⑴-⒇①-⑳]|[㐀-鿿](?:[ 　]*[㐀-鿿]){1,6}(?:[ 　]{2,}|　)\S|[併共][ 　]{2,}[案同])/;
+  function wrapJoins(lines) {
+    const width = (s) => { let w = 0; for (const c of s.replace(/(\S)[\s　]{2,}(?=\S)/g, "$1 ")) w += /[ -~]/.test(c) ? 1 : 2; return w; };
+    const ws = lines.map(width), long = ws.filter((w, i) => w >= 30 && !/[─-╿]/.test(lines[i])).sort((a, b) => a - b);
+    const full = 0.85 * (long[Math.floor(long.length * 0.9)] || Infinity); // 用第 90 百分位當行寬，不受表格影響
+    let last = -1;
+    return lines.map((s, i) => {
+      if (!s.trim()) return false;
+      const p = last, t = p < 0 ? "" : lines[p];
+      last = i;
+      if (p < 0) return false;
+      if (/^[\s　]*[，。、；：！？」』）)]/.test(s)) return true; // 標點不會在段落開頭
+      if (ws[p] < full || /[。：；:;！？]\s*$/.test(t)) return false;
+      if (/第\s*$/.test(t) || (/[0-9０-９]\s*$/.test(t) && /^[\s　]*[0-9０-９]/.test(s))) return true; // 「第⏎1、2項」不是款次
+      return !ITEM_RE.test(s) && !WRAP_HEAD_RE.test(s);
+    });
+  }
   // 條文 → 各項 [{ lead: 項的本文, items: [款、目…] }]；舊法規被硬斷行的句子接回去
   function splitParas(text) {
     const out = [];
@@ -1237,6 +1257,8 @@ const LawCore = (() => {
   const SELF_NAMES = new Set(["本法", "本條例", "本通則", "本細則", "本規則", "本辦法", "本準則", "本標準"]);
   // 條號前像是法規名稱、卻對不到任何法規（「某某辦法第5條」）：不沿用其他法規，列為無法辨識
   const NAME_TAIL_RE = /[㐀-鿿]{2,}(?:法|條例|通則|規則|細則|辦法|準則|標準|規程|綱要)$/;
+  // 「證券交易法（下稱證交法）第20條之1」：法規名稱在簡稱定義的括號前面
+  const ALIAS_DEF_RE = /[（(](?:以下簡稱|以下稱|下簡稱|下稱|簡稱)[^（）()]{1,20}[）)]$/;
   const RANGE_GAP_RE = /^\s*(?:至|～|~)\s*$/;
   const REL_RE = /(前條|前項|同條|本條)(?:\s*第\s*([0-9０-９零〇○一二三四五六七八九十百]+)\s*項)?(?:\s*第\s*([0-9０-９零〇○一二三四五六七八九十百]+)\s*款)?/g;
   function findCitations(text, opts = {}) {
@@ -1250,6 +1272,8 @@ const LawCore = (() => {
     const nameBefore = (end) => {
       let e = end;
       while (e > 0 && /\s/.test(text[e - 1])) e--;
+      const def = ALIAS_DEF_RE.exec(text.slice(Math.max(0, e - 30), e));
+      if (def) e -= def[0].length;
       let s = e;
       while (s > 0 && e - s < maxLen && NAME_CH.test(text[s - 1])) s--;
       for (let a = s; a < e; a++) {
@@ -1934,7 +1958,7 @@ const LawCore = (() => {
 
   const api = {
     makeLawResolver, findCitations, citationLabel, citeAttrOk, citationTargets, aggregateCitations, sunsetStatus, daysBetween, versionAt, versionYear, unifyWording, diffText,
-    splitParas, sentences, citeParts, artLabel, formatCite, paraText, parseRoute, routeHash, noteDocId, favDocId, docKind, notesMarkdown, ITEM_RE, END_RE,
+    splitParas, sentences, citeParts, artLabel, formatCite, paraText, parseRoute, routeHash, noteDocId, favDocId, docKind, notesMarkdown, ITEM_RE, END_RE, wrapJoins,
     caseContext, addPeriod, isoToRoc, rocToIso, ymdToIso, todayIso, effectInfo, lawNotice, effectStatus, effectLabel, effectiveVersionIndex, caseMarkFor, labelFor, citedText, crefShard, groupLawLevel,
     parsePenalty, penaltyText, crimeIndex, cnAmount, parseQuery, queryMatch, toCSV, consequenceRules, crimeConsequences, CONSEQ_FP, CONSEQ_NOTE, fpSource, fnv, listRefs,
     cn2int, normalize, normMap, findRanges, matchAll, parseCitation, chapLevel, headingHits, sortGroups,
@@ -2135,7 +2159,7 @@ function expandAbbr(term) {
 // 概念索引 {概念: [[pcode, 條號, 項]]}，來源是 lawsearch/concepts.py，由 build_concepts.py 核對後寫入
 const CONCEPTS = /*CONCEPTS*/{"正當防衛":[["C0000001","23",0],["B0000001","149",0]],"緊急避難":[["C0000001","24",0],["B0000001","150",0]],"表見代理":[["B0000001","169",0]],"無權代理":[["B0000001","170",0]],"信賴保護":[["A0030055","8",0],["A0030055","117",0],["A0030055","119",0],["A0030055","120",0]],"比例原則":[["A0030055","7",0],["A0000001","23",0]],"誠信原則":[["B0000001","148",2],["A0030055","8",0]],"善意取得":[["B0000001","801",0],["B0000001","948",0]],"加重詐欺":[["C0000001","339-4",0]]}/*END*/;
 // 各資料分片的大小（KB），由 build_page.py 寫入；用來標示搜尋命令要下載多少資料
-const SHARD_KB = /*SHARDKB*/[972, 944, 1044, 957, 986, 917, 985, 950, 111, 975, 887, 928, 944, 896, 934, 957, 947, 895, 949, 958, 904, 935, 964, 876, 957, 1006, 916, 950, 951, 895, 875, 869, 837, 812, 1011, 916, 840, 869, 780, 717, 801, 267]/*END*/;
+const SHARD_KB = /*SHARDKB*/[972, 944, 1044, 957, 986, 917, 986, 949, 113, 976, 888, 926, 944, 896, 934, 957, 947, 895, 949, 955, 913, 935, 964, 876, 957, 1006, 916, 950, 952, 895, 875, 870, 837, 812, 1012, 913, 838, 872, 781, 703, 804, 289]/*END*/;
 const rank = (e) => [e.ab ? 1 : 0, e.lv, e.name.length];
 const cmp = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1; return 0; };
 function findLaw(name) {
@@ -2566,6 +2590,7 @@ try { pnoRoman = localStorage.getItem("lawsearch.pno") === "roman"; } catch (e) 
 const pnoLabel = (k) => (pnoRoman && ROMAN[k] ? ROMAN[k] : String(k + 1));
 // 把條文切成「項」與「款／目」，舊法規中被硬斷行的句子會接回去；兩項以上時加上 Ⅰ、Ⅱ…
 // opts.nonum：判解內文不加項次；opts.lead：第一段前面加上的 HTML（判解段落編號）
+// opts.wrapped：大法庭裁定，原文固定寬度斷行；當事人、標題、法官姓名這些短行各自成段（LawCore.wrapJoins）
 function renderText(text, refs, terms = [], links = true, opts = {}) {
   let html = "", pos = 0;
   const seen = new Set();
@@ -2580,13 +2605,15 @@ function renderText(text, refs, terms = [], links = true, opts = {}) {
     pos = e;
   }
   html += plainHTML(text.slice(pos), terms, seen);
-  const paras = [];
-  for (const line of html.split("\n")) {
+  const paras = [], joins = opts.wrapped ? LawCore.wrapJoins(text.split("\n")) : null;
+  for (const [i, line] of html.split("\n").entries()) {
     const plain = line.replace(/<[^>]+>/g, "").replace(/&[a-z#0-9]+;/g, "x");
     if (!plain.trim()) continue;
     const item = ITEM_RE.test(plain);
     const prev = paras[paras.length - 1];
-    if (prev && !item && !END_RE.test(prev.plain)) {
+    // 連結跨兩行時（<a> 還沒結束）一定要接
+    const open = prev && prev.html.lastIndexOf("<a ") > prev.html.lastIndexOf("</a>");
+    if (prev && (open || (joins ? joins[i] : !item && !END_RE.test(prev.plain)))) {
       prev.html += line.replace(/^[\s　]+/, "");
       prev.plain += plain;
       continue;
@@ -2944,7 +2971,7 @@ async function showPop(a) {
     const [c] = await Promise.all([getCase(p.slice(1)).catch(() => null), ensureCrefs().catch(() => {})]);
     if (popFor !== a) return;
     const main = c && (c.b.find((s) => /解釋文|主文|裁判要旨/.test(s[0])) || c.b[0]);
-    const body = main ? caseRelNotes(c.id, false) + `<div class="psub">${esc(main[0])}</div>` + main[1].slice(0, 6).map((x) => renderText(x[1], x[2], [], false, { nonum: true }).html).join("")
+    const body = main ? caseRelNotes(c.id, false) + `<div class="psub">${esc(main[0])}</div>` + main[1].slice(0, 6).map((x) => renderText(x[1], x[2], [], false, { nonum: true, wrapped: c.type.startsWith("TP") }).html).join("")
                       : `<p>資料載入失敗，請稍後再試。</p>`;
     pop.innerHTML = `<div class="ph"><span>${esc(c ? caseFull(c) : lawName(p))}</span><button class="px" data-popclose aria-label="關閉">×</button></div>
       <div class="pb">${body}</div>
@@ -4588,7 +4615,7 @@ function caseHTML(c, hl) {
       <div class="notebox" hidden></div></section>`;
   for (const [heading, paras] of c.b) {
     h += `<section class="csec"><h2>${esc(heading)}</h2><div class="body">${paras.map(([no, text, refs]) =>
-      renderText(text, refs, hl, true, { nonum: true, lead: no ? `<span class="cno">${esc(no)}</span>` : "" }).html).join("")}</div></section>`;
+      renderText(text, refs, hl, true, { nonum: true, wrapped: c.type.startsWith("TP"), lead: no ? `<span class="cno">${esc(no)}</span>` : "" }).html).join("")}</div></section>`;
   }
   h += caseNetHTML(c.id);
   if (c.f && c.f.length) {
