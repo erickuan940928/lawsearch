@@ -24,7 +24,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&amp;display=swap">
 <style>
 /* 法規查詢系統的版面（2026-12 改版）
-   三欄：左邊「已開啟＋目錄／篩選」、中間內容、右邊「所選項目的資料」。
+   頁首兩列：上面是全站搜尋和主要功能，下面是已開啟的法規（分頁）和這部法規的條號搜尋。
+   三欄：左邊「目錄／篩選」、中間內容、右邊「所選項目的資料」。
    ── 改版守則（之後加功能時照這幾條，畫面就不會跑掉）──
    1. 顏色、陰影一律用下面 :root 的變數，不要寫死色碼；深色模式才會跟著變。
    2. 可以按的只有一種顏色（--accent）。每個畫面最多一個填滿的主要按鈕。
@@ -170,7 +171,7 @@ ins { border-radius: 3px; background: var(--accent-soft); color: var(--accent); 
 .progress i { display: block; width: 0; height: 100%; background: var(--accent-fill); transition: width .2s; }
 
 /* ---------- 頁首 ---------- */
-.hd { position: sticky; top: var(--top); z-index: 10; display: grid; grid-template-columns: 272px minmax(0, 1fr) 376px; align-items: center; height: 52px; background: var(--bg); box-shadow: 0 1px 0 var(--line); }
+.hd { position: sticky; top: var(--top); z-index: 10; display: grid; grid-template-columns: 272px minmax(0, 1fr) 376px; align-items: center; grid-template-rows: 52px; background: var(--bg); box-shadow: 0 1px 0 var(--line); }
 .hd-l { display: flex; align-items: center; min-width: 0; }
 .brand { padding-left: 24px; font-size: 17px; line-height: 44px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
 .sb { display: none; align-items: center; justify-content: center; width: 52px; height: 44px; color: var(--accent); }
@@ -181,6 +182,27 @@ ins { border-radius: 3px; background: var(--accent-soft); color: var(--accent); 
 .nav { grid-column: 3; display: flex; justify-content: flex-end; gap: 24px; padding-right: 24px; font-size: 14px; line-height: 44px; white-space: nowrap; }
 .nav button:hover { color: var(--accent); }
 .nav button[aria-current="page"] { color: var(--accent); }
+/* 頁首第二列：左邊是已開啟的法規和判解（一部一個分頁），右邊是這部法規的條號搜尋 */
+.strip { grid-column: 1 / -1; display: flex; align-items: center; min-width: 0; padding: 0 16px 8px 0; }
+.tabrow { display: flex; flex: 1 1 0; min-width: 0; }
+.tabs { position: relative; display: flex; flex: 1 1 0; gap: 4px; min-width: 0; padding: 1px 24px 1px 12px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 24px), transparent); mask: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 24px), transparent); }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { display: flex; flex: none; align-items: center; max-width: 220px; height: 32px; border-radius: 10px; font-size: 14px; color: var(--muted); }
+.tab.on { background: var(--surface); box-shadow: 0 0 0 1px var(--line); font-weight: 600; color: var(--fg); }
+@media (hover: hover) { .tab:not(.on):hover { background: var(--line); color: var(--fg); } }
+.tab .tn { flex: 1 1 auto; min-width: 0; padding-left: 12px; overflow: hidden; line-height: 32px; white-space: nowrap; text-overflow: ellipsis; }
+.tab .tn .mg { margin-right: 6px; vertical-align: -2px; }
+.tab .tx1 { flex: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 32px; color: var(--ink-3); }
+.tab .tx1 svg { width: 8px; height: 8px; }
+.tab .tx1:hover { color: var(--fg); }
+.jump { flex: 0 0 352px; }
+body:not([data-view="law"]) .jump { display: none; }
+.jump .field { height: 32px; padding-left: 10px; border-radius: 10px; }
+.jump .field input { font-size: 14px; }
+.jump.live .field { box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft); }
+.jump .ss { flex: none; font-size: 16px; line-height: 1; font-weight: 600; color: var(--accent); }
+.jkey, .jdone, .seek, .seekoff { display: none; }
+.found .tx { margin-left: 4px; font-size: 13px; line-height: 18px; font-weight: 400; }
 body:not(.notes-on) .needs-notes, body:not(.notes-on) [data-nav="notes"] { display: none !important; }
 /* 搜尋建議 */
 .sug { position: absolute; top: calc(100% + 8px); left: 0; z-index: 12; width: min(520px, 100%); max-height: min(560px, calc(100dvh - 120px)); overflow: auto; padding: 8px; border-radius: 18px; background: var(--surface); box-shadow: var(--pop-shadow), 0 0 0 1px var(--line); --pad: 28px; }
@@ -209,7 +231,7 @@ body:not(.notes-on) .needs-notes, body:not(.notes-on) [data-nav="notes"] { displ
 .right { padding: 16px 16px 16px 8px; }
 .card { min-height: 100%; padding: 16px 0 12px; border-radius: 18px; background: var(--surface); }
 .page { padding: 24px 0 96px; }
-main { min-width: 0; min-height: calc(100vh - 52px); }
+main { min-width: 0; min-height: calc(100vh - var(--hh)); }
 body.home .shell { display: block; }
 body.home .left, body.home .right, body.home .find { display: none; }
 body[data-view="help"] .right > .card, .right > .card:has(> .rpane[data-off]:not([hidden])) { visibility: hidden; }
@@ -228,16 +250,6 @@ h1.t { margin: 0 32px; }
 
 /* 左欄 */
 @media (min-width: 821px) { .left > .scroll { display: flex; flex-direction: column; } }
-#opened { margin-top: 32px; }
-body:is([data-view="law"], [data-view="case"], [data-view="cite"]) #opened { margin: 0 0 24px; }
-.tabs { display: flex; flex-direction: column; gap: 2px; }
-.tab { display: flex; align-items: center; height: 36px; border-radius: 12px; }
-.tab:hover { background: var(--line); }
-.tab.on { background: var(--surface); font-weight: 600; }
-.tab .tn { flex: 1 1 auto; min-width: 0; padding-left: 12px; font-size: 15px; line-height: 36px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.tab .tn .mg { margin-right: 6px; vertical-align: -2px; }
-.tab .tx1 { flex: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; color: var(--ink-3); }
-.tab .tx1:hover { color: var(--fg); }
 .li { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 5px 12px; border-radius: 12px; font-size: 14px; line-height: 22px; }
 .li:hover { background: var(--line); }
 .li[aria-pressed="true"], .li[aria-current="true"], .li[aria-checked="true"] { font-weight: 600; color: var(--accent); }
@@ -245,7 +257,8 @@ body:is([data-view="law"], [data-view="case"], [data-view="cite"]) #opened { mar
 .li > i { flex: none; font-size: 12px; font-weight: 400; font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
 .lgroup { display: flex; flex-direction: column; margin-bottom: 24px; }
 .left .field { margin-bottom: 24px; }
-.toc .field { margin-bottom: 8px; }
+.li.one > b { flex: none; min-width: 60px; font-weight: inherit; }
+.li.one > span { overflow: hidden; font-weight: 400; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); }
 .toc .li { padding-left: calc(12px + var(--lv, 0) * 12px); }
 .toc .lbl { margin-bottom: 8px; }
 .lctl { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 4px 4px 12px; font-size: 14px; line-height: 22px; }
@@ -255,7 +268,7 @@ body:is([data-view="law"], [data-view="case"], [data-view="cite"]) #opened { mar
 .syn dd { font-size: 13px; color: var(--muted); }
 
 /* ---------- 首頁 ---------- */
-.home-in { display: flex; flex-direction: column; min-height: calc(100vh - 52px); min-height: calc(100dvh - 52px); }
+.home-in { display: flex; flex-direction: column; min-height: calc(100vh - var(--hh)); min-height: calc(100dvh - var(--hh)); }
 .home-mid { flex: 1 0 auto; width: 100%; max-width: 768px; margin: 0 auto; padding: clamp(48px, 13vh, 128px) 24px 48px; }
 .home-mid h1 { font-size: 40px; line-height: 48px; font-weight: 700; letter-spacing: -0.02em; text-align: center; }
 .bigfind { position: relative; margin-top: 32px; }
@@ -297,14 +310,15 @@ body:is([data-view="law"], [data-view="case"], [data-view="cite"]) #opened { mar
 .arthead { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: 32px; }
 .artno { font-size: 17px; line-height: 24px; font-weight: 600; white-space: nowrap; }
 .artno button:hover { color: var(--accent); }
-.artend { display: flex; align-items: center; gap: 12px; margin-left: auto; }
-.cnts { font-size: 13px; line-height: 18px; color: var(--muted); white-space: nowrap; }
-.cnts > span + span { margin-left: 12px; }
-.art.on .cnts { display: none; }
+.artend { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 12px; margin-left: auto; }
+.cnts { display: flex; gap: 12px; font-size: 14px; line-height: 20px; color: var(--accent); white-space: nowrap; }
+.cnts button { position: relative; }
+.cnts button::after { content: ""; position: absolute; inset: -6px; } /* 可以按的範圍 32px 高，手機 44px */
+@media (hover: hover) { .cnts button:hover { text-decoration: underline; text-underline-offset: 3px; } }
 .artacts { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-.artend .artacts { margin-right: -4px; }
+.artend .artacts { margin: 0 -8px; }
 body:not(.notes-on) .artacts { margin-right: -8px; }
-.artacts .tx { line-height: 32px; }
+.artacts .tx { font-size: 14px; line-height: 32px; }
 .ck { display: none; }
 .swap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0 32px; }
 .art > .lead { margin-left: 32px; }
@@ -332,7 +346,7 @@ body.noterms .term { text-decoration: none !important; }
 .picking .art.picked { background: var(--surface); }
 .picking .art.on:not(.picked) { background: none; }
 .picking .artacts, .picking .nb { display: none; }
-.picking .art.on .cnts { display: block; }
+.picking .art .cnts { display: flex; color: var(--muted); pointer-events: none; }
 .printhead { display: none; }
 
 /* ---------- 右欄 ---------- */
@@ -557,10 +571,11 @@ body.offline .term, body.offline a[target="_blank"] { pointer-events: none; opac
   main > section > .mid { margin-inline: max(16px, calc((100% - 720px) / 2)); }
   .hd { grid-template-columns: auto minmax(0, 1fr) auto; }
   .hd .find { width: auto; max-width: 420px; margin: 0 24px; }
+  .jump { flex-basis: 320px; }
   .shell { grid-template-columns: minmax(0, 1fr) 344px; }
   .sb { display: flex; }
-  body.home .sb { display: none; }
-  body:not(.home) .brand { padding-left: 0; }
+  body.home .sb, body[data-view="cite"] .sb { display: none; }
+  body:not(.home, [data-view="cite"]) .brand { padding-left: 0; }
   .left { display: none; }
   body.side .left { display: block; position: fixed; z-index: 14; top: calc(var(--top) + var(--hh)); bottom: 0; left: 0; width: 296px; height: auto; background: var(--bg); box-shadow: var(--pop-shadow), 0 0 0 1px var(--line); }
   body.side .veil { display: block; position: fixed; z-index: 13; inset: calc(var(--top) + var(--hh)) 0 0; background: var(--veil); }
@@ -576,11 +591,47 @@ body.offline .term, body.offline a[target="_blank"] { pointer-events: none; opac
   .right, body.side .left { box-shadow: none; }
   main > section > .mid { max-width: 720px; margin-inline: auto; }
   main { min-height: 0; }
-  /* 頁首：法規與判解頁是「返回・標題・目錄」；搜尋頁是搜尋框；其他頁沒有頁首 */
-  .hd { display: none; height: 44px; padding: 0 8px; box-shadow: none; }
+  /* 頁首：最上面一列是已開啟的法規和判解。第二列，法規頁是「返回・條號・目錄」，判解頁是「返回・目前的段落・段落」，搜尋頁是搜尋框；其他頁沒有頁首 */
+  .hd { display: none; grid-template-rows: auto auto; padding: 0 8px; box-shadow: none; }
   .hd .brand, .hd .sb, .hd .nav { display: none; }
   .hd .find { display: none; }
   body[data-view="law"] .hd, body[data-view="case"] .hd, body[data-view="help"] .hd, body[data-view="crimes"].deep .hd { display: grid; grid-template-columns: minmax(64px, 1fr) minmax(0, auto) minmax(64px, 1fr); }
+  .strip { display: contents; }
+  .tabrow { display: none; grid-area: 1 / 1 / 2 / -1; align-items: center; margin: 0 -8px; padding-top: 5px; }
+  body:is([data-view="law"], [data-view="case"], [data-view="search"]) .tabrow { display: flex; }
+  .tabs { gap: 6px; }
+  .tab { max-width: 200px; font-size: 15px; }
+  .tab:not(.on) { padding-right: 12px; background: var(--line); }
+  .tab:not(.on) .tx1 { display: none; } /* 手機只有目前這一個能關，點別的分頁時才不會誤關 */
+  .tab .tx1 { width: 36px; }
+  .hd-l { grid-area: 2 / 1; }
+  .hdtitle, .jump { grid-area: 2 / 2; }
+  .hdbtn { grid-area: 2 / 3; }
+  /* 判解頁：名稱已經在分頁上，中間只寫目前在哪一段 */
+  body[data-view="case"] .hdtitle b { display: none; }
+  body[data-view="case"] .hdtitle span { font-size: 15px; line-height: 20px; font-weight: 600; color: var(--fg); }
+  body[data-view="law"] .none { margin-inline: 24px; }
+  /* 法規頁：條號搜尋占滿中間；目錄按鈕下面寫目前在哪一節 */
+  body[data-view="law"] .hd { grid-template-columns: auto minmax(0, 1fr) auto; }
+  body[data-view="law"] .hdtitle, body[data-view="law"] .navback span { display: none; }
+  body[data-view="law"] .navback { justify-content: center; width: 40px; padding: 0 8px 0 4px; }
+  .jump { display: flex; align-items: center; height: 50px; }
+  .jump .field { flex: 1 1 0; min-width: 0; height: 40px; padding: 0 12px; border-radius: 12px; }
+  .jump .field input { font-size: 17px; }
+  /* 讀法規、判解時找別的：按分頁列最左邊的「其他法規」，頁首換成全站搜尋框（高度不變，內文不會跳動） */
+  body:is([data-view="law"], [data-view="case"]) .seek { display: inline-flex; margin-left: 16px; }
+  .seek .mg { color: inherit; }
+  body.seeking .hd { display: block !important; height: var(--hh); padding: 8px 8px 0 16px; }
+  body.seeking .hd > :not(.find) { display: none !important; }
+  body.seeking .hd .find { position: static; display: flex; align-items: center; width: auto; max-width: none; margin: 0; }
+  body.seeking .hd .find .field { flex: 1 1 0; min-width: 0; }
+  body.seeking .seekoff { display: block; flex: none; height: 44px; padding: 0 8px 0 16px; color: var(--accent); }
+  body.seeking .find .sug { top: 60px; }
+  body.seeking .veil { display: block; position: fixed; inset: calc(var(--top) + var(--hh)) 0 0; z-index: 9; background: var(--veil); }
+  body.jumping .hd-l, body.jumping .hdbtn { display: none !important; }
+  body.jumping .jump { grid-column: 1 / -1; padding-left: 8px; }
+  body.jumping .jkey { display: block; flex: none; font-size: 15px; line-height: 40px; color: var(--accent); }
+  body.jumping .jdone { display: block; flex: none; height: 44px; padding: 0 8px 0 16px; color: var(--accent); }
   .navback { display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 8px; overflow: hidden; color: var(--accent); white-space: nowrap; }
   .navback span { overflow: hidden; text-overflow: ellipsis; }
   .hdtitle { display: block; min-width: 0; font-size: 17px; line-height: 20px; font-weight: 600; text-align: center; }
@@ -588,13 +639,19 @@ body.offline .term, body.offline a[target="_blank"] { pointer-events: none; opac
   .hdtitle span { font-size: 11px; line-height: 14px; font-weight: 400; color: var(--muted); }
   .hdbtn { justify-self: end; height: 44px; padding: 0 8px; color: var(--accent); white-space: nowrap; }
   body[data-view="law"] .hdbtn, body[data-view="case"] .hdbtn { display: block; }
-  body[data-view="search"] .hd { display: flex; align-items: center; gap: 4px; height: 60px; padding: 0 8px 0 16px; }
+  body[data-view="law"] .hdbtn { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; line-height: 20px; }
+  .hdbtn[data-sec]:not([data-sec=""]) { width: 96px; }
+  .hdbtn[data-sec]:not([data-sec=""])::after { content: attr(data-sec); max-width: 100%; overflow: hidden; font-size: 11px; line-height: 14px; text-overflow: ellipsis; color: var(--muted); }
+  body[data-view="search"] .hd { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 60px; column-gap: 4px; padding: 0 8px 0 16px; }
   body[data-view="search"] .hd .hd-l { display: none; }
-  body[data-view="search"] .hd .find { display: block; position: static; flex: 1 1 0; width: auto; min-width: 0; max-width: none; margin: 0; }
+  body[data-view="search"] .hd .find { display: block; position: static; grid-area: 2 / 1; width: auto; min-width: 0; max-width: none; margin: 0; }
+  body[data-view="search"] .hd .hdbtn { grid-area: 2 / 2; }
+  body[data-view="search"] .tabrow { margin: 0 -8px 0 -16px; }
+  body[data-view="search"] .tabs { padding-left: 16px; }
   body[data-view="search"] .hdbtn { display: block; }
   .find .field { width: 100%; height: 44px; }
   .find .field input, .field input { font-size: 17px; }
-  .find .sug { top: 60px; left: 8px; right: 8px; width: auto; }
+  .find .sug { top: 100%; left: 8px; right: 8px; width: auto; }
   .sug, .bigfind .sug { --pad: 12px; }
   .sg.best .h i { visibility: visible !important; }
   /* 下方主要功能列 */
@@ -669,7 +726,9 @@ body.offline .term, body.offline a[target="_blank"] { pointer-events: none; opac
   .art > .lead, .swap, .csec .lead { margin-left: 0; }
   .notebox { margin-left: 0; }
   .artacts .tx { height: 44px; margin: -6px 0; line-height: 44px; }
-  .artend { flex-wrap: wrap; justify-content: flex-end; } /* 數字太多、螢幕又窄時，按鈕換到下一行，不超出右緣 */
+  .cnts { gap: 10px; font-size: 13px; line-height: 18px; }
+  .cnts button::after { inset: -13px -5px; }
+  .art.on .cnts { display: none; } /* 選取的那一條，下方橫條有同樣的按鈕 */
   .picking .art { padding-left: 44px; }
   .picking .ck { top: 17px; left: 12px; }
   .csec h3, .csec h4, .csec h5 { margin-left: 0; }
@@ -680,6 +739,9 @@ body.offline .term, body.offline a[target="_blank"] { pointer-events: none; opac
   .peek b { flex: none; font-weight: 600; }
   .peek span { flex: 1 1 auto; min-width: 0; overflow: hidden; font-size: 13px; line-height: 18px; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); }
   .peek svg { color: var(--accent); }
+  .peek span:has(i) { align-self: stretch; display: flex; align-items: center; }
+  .peek i { display: flex; align-items: center; height: 100%; padding: 0 6px; font-style: normal; color: var(--accent); }
+  .peek i:first-child { margin-left: -6px; }
   /* 面板 */
   .right, .left, body.side .left { position: fixed; z-index: 14; left: 0; right: 0; bottom: 0; top: auto; display: flex; flex-direction: column; width: auto; max-width: 720px; margin: 0 auto; padding: 0; overflow: hidden; border-radius: 18px 18px 0 0; background: var(--surface); visibility: hidden; transform: translateY(100%); transition: transform .28s cubic-bezier(.32, .72, 0, 1), visibility 0s .28s; }
   .right { height: min(536px, 72vh); height: min(536px, 72dvh); }
@@ -698,16 +760,10 @@ body.offline .term, body.offline a[target="_blank"] { pointer-events: none; opac
   .left .li { align-items: center; min-height: 44px; padding-block: 8px; font-size: 17px; line-height: 24px; }
   .left .li > i { font-size: 13px; }
   .left .lbl { margin-inline: 12px; }
-  .left .tab { height: 48px; }
-  .left .tab .tn { font-size: 17px; line-height: 48px; }
-  .left .tab .tx1 { width: 48px; height: 48px; }
-  .left .tab.on { background: var(--soft); }
-  .left .li:hover, .left .tab:hover { background: none; }
+  .left .li:hover { background: none; }
   .lpane { margin-top: 0; }
   .toc .lbl { display: none; }
-  .left[data-seg="open"] #leftpanes, .left[data-seg="open"] #leftinfo, .left[data-seg="info"] #opened, .left[data-seg="info"] #leftpanes, .left[data-seg="toc"] #opened, .left[data-seg="toc"] #leftinfo, .left[data-seg=""] #opened, .left[data-seg=""] #leftinfo { display: none; }
-  .left[data-seg="open"] #opened { display: block; }
-  .left[data-seg="open"] #opened > .lbl { display: none; }
+  .left[data-seg="info"] #leftpanes, .left[data-seg="toc"] #leftinfo, .left[data-seg=""] #leftinfo { display: none; }
   .right .ihead, #leftinfo .ihead:not(.keep) { display: none; }
   .right .ihead.keep { display: flex; }
   .irow { padding-inline: 16px; }
@@ -822,12 +878,23 @@ body.offline .term, body.offline a[target="_blank"] { pointer-events: none; opac
   <div id="hdtitle" class="hdtitle"><b></b><span></span></div>
   <form id="hform" class="mid find" role="search">
     <div class="field"><svg class="mg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><input id="hq" type="search" placeholder="條號、法規名稱或關鍵字" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="hsug" aria-autocomplete="list" aria-label="搜尋全部法規"></div>
+    <button type="button" id="seekoff" class="seekoff">取消</button>
     <div id="hsug" class="sug" role="listbox" aria-label="搜尋建議" hidden></div>
   </form>
   <nav class="nav" aria-label="主要功能">
     <button data-nav="home">查詢</button><button id="casesbtn" data-nav="cases">判解</button><button data-nav="crimes">罪名</button><button id="citebtn" data-nav="cite">引用辨識</button><button id="mynotes" data-nav="notes">筆記</button>
   </nav>
   <button id="hdbtn" class="hdbtn">目錄</button>
+  <div id="strip" class="strip" hidden>
+    <div class="tabrow">
+      <button type="button" id="seek" class="icobtn seek"><svg class="mg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>其他法規</button>
+      <div id="tabbar" class="tabs" role="group" aria-label="已開啟的法規和判解"></div>
+    </div>
+    <form id="jform" class="jump" role="search">
+      <div class="field"><b class="ss" aria-hidden="true">§</b><input id="jq" type="search" aria-label="在這部法規中搜尋條號或文字" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button type="button" id="jkey" class="jkey">改搜文字</button></div>
+      <button type="button" id="jdone" class="jdone">完成</button>
+    </form>
+  </div>
 </header>
 <div class="shell">
   <aside id="left" class="left" data-seg="" aria-label="側欄">
@@ -835,7 +902,6 @@ body.offline .term, body.offline a[target="_blank"] { pointer-events: none; opac
     <div class="shead"><h2></h2><button data-close>完成</button></div>
     <div class="lseg seg eq" role="tablist" aria-label="內容"></div>
     <div class="scroll">
-      <section id="opened"><h2 class="lbl">已開啟</h2><div id="tabbar" class="tabs"></div></section>
       <div id="leftpanes"></div>
       <div id="leftinfo"></div>
     </div>
@@ -2186,13 +2252,16 @@ const HELP = {
         { ex: { type: "q", qs: ["同項:故意 過失"] }, desc: "兩個詞要出現在同一項。" },
         { ex: { type: "text", text: "匯出 CSV" }, desc: "在搜尋結果上方。匯出目前篩選範圍的全部條文，Excel 可以直接開啟。" },
         { ex: { type: "text", text: "加入常用" }, desc: "在「法規資訊」裡。加入後會出現在首頁。" },
-        { ex: { type: "text", text: "已開啟" }, desc: "開過的法規和判解都列在這裡，重新整理後還在。" },
+        { ex: { type: "text", text: "分頁" }, desc: "開過的法規和判解排在畫面最上面，點一下切換，按 × 關閉。重新整理後還在。" },
       ],
     },
     {
       id: "read", title: "讀條文",
       items: [
+        { ex: { type: "text", text: "§ 條號或文字" }, desc: "在法規頁的上方。打條號跳到那一條，打文字只留下有這些字的條文。用電腦時不必點，直接打數字就會跳。" },
+        { ex: { type: "text", text: "其他法規" }, desc: "讀法規時要查別部：電腦用最上面的搜尋框，手機按左上角的「其他法規」。找到的會開成新的分頁。" },
         { ex: { type: "text", text: "選取條文" }, desc: "點一條條文，右側列出它的判解、沿革、引用和筆記。手機按下方的橫條。" },
+        { ex: { type: "text", text: "判解、沿革、引用、子法" }, desc: "條文右上角的藍字，按一下就打開那一條的那一類資料。" },
         { ex: { type: "ref", law: "民法", n: "193", text: "第一百九十三條" }, desc: "點一下先看內容，再決定要不要前往。" },
         { ex: { type: "ref", law: "民法", n: "119", text: "第一百十九條", apply: true }, desc: "準用的規定用粗體，並標示「準用」。" },
         { ex: { type: "term", text: "法律行為" }, desc: "點一下看司法院的用語解釋。在「顯示」裡可以關掉。" },
@@ -2436,7 +2505,7 @@ function onType(input, fn, ms = 200) {
 // 做大量計算時每隔一小段時間讓出畫面
 const breathe = () => new Promise((r) => setTimeout(r, 0));
 /* ---------- 版面 ----------
-   寬：左欄（已開啟、目錄或篩選）＋中間＋右欄（所選項目的資料）。
+   寬：左欄（目錄或篩選）＋中間＋右欄（所選項目的資料）。
    中：左欄收進側邊面板。手機：左右欄都變成從下方出現的面板，主要功能在最下面一列。 */
 const PHONE = window.matchMedia("(max-width: 820px)");
 const phone = () => PHONE.matches;
@@ -2469,7 +2538,7 @@ function pane(v, side) {
   return v[k];
 }
 function activate(v, { scroll } = {}) {
-  hidePop(); hideMenu(); closeSheets(); endPick();
+  hidePop(); hideMenu(); closeSheets(); endPick(); endJump();
   if (active !== v) { active.scroll = window.scrollY; active.ls = leftEl.scrollTop; active.rs = rightEl.scrollTop; }
   active = v;
   for (const x of [...VIEWS, ...tabs]) {
@@ -2481,8 +2550,6 @@ function activate(v, { scroll } = {}) {
   document.body.dataset.view = name;
   document.body.classList.toggle("home", name === "home");
   if (v.lazy) { v.lazy = false; v.isCase ? fillCase(v) : fillLaw(v); }
-  // 「已開啟」在讀法規、判解與引用辨識時放最上面，其他畫面放在篩選下面
-  $("#opened").style.order = ["law", "case", "cite"].includes(name) ? 0 : 2;
   $("#hq").value = name === "search" && S ? S.q : "";
   paintNav();
   renderTabbar();
@@ -2507,15 +2574,25 @@ function goNav(name) {
 
 function renderTabbar() {
   const row = (id, name, cur, icon = "") => `<div class="tab${cur ? " on" : ""}"><button class="tn" data-tab="${esc(id)}"${cur ? ' aria-current="page"' : ""} title="${esc(name)}">${icon}${esc(name)}</button><button class="tx1" data-closetab="${esc(id)}" aria-label="關閉${esc(name)}">${ICON.cross}</button></div>`;
-  $("#tabbar").innerHTML = (S ? row("search", S.q, active === views.search, ICON.mag(14)) : "") + tabs.map((t) => row(t.p, lawName(t.p), t === active)).join("");
-  $("#opened").hidden = !S && !tabs.length;
+  const bar = $("#tabbar");
+  bar.innerHTML = (S ? row("search", S.q, active === views.search, ICON.mag(14)) : "") + tabs.map((t) => row(t.p, lawName(t.p), t === active)).join("");
+  // 沒有開著的法規時，搜尋頁自己不必再列一次
+  $("#strip").hidden = !tabs.length && (!S || active === views.search);
+  // 分頁多到要捲動時，目前這一個要看得到
+  const cur = bar.querySelector(".on");
+  if (cur) { const l = cur.offsetLeft - 24, r = cur.offsetLeft + cur.offsetWidth + 32 - bar.clientWidth; if (bar.scrollLeft > l) bar.scrollLeft = l; else if (bar.scrollLeft < r) bar.scrollLeft = r; }
+  updateHeaderHeight();
   saveTabs();
 }
 on("[data-closetab]", (b) => (b.dataset.closetab === "search" ? closeSearch() : closeTab(b.dataset.closetab)));
 on("[data-tab]", (b) => {
+  const t = b.dataset.tab === "search" ? views.search : tabs.find((x) => x.p === b.dataset.tab);
+  if (!t || t === active) return;
   trail.length = 0;
-  activate(b.dataset.tab === "search" ? views.search : tabs.find((x) => x.p === b.dataset.tab));
+  activate(t);
 });
+// 滑鼠滾輪也能左右捲動分頁
+$("#tabbar").addEventListener("wheel", (e) => { const bar = e.currentTarget; if (e.deltaX || bar.scrollWidth <= bar.clientWidth) return; e.preventDefault(); bar.scrollLeft += e.deltaY; }, { passive: false });
 function closeTab(p) {
   const i = tabs.findIndex((x) => x.p === p);
   if (i < 0) return;
@@ -2541,15 +2618,19 @@ function updateHeaderHeight() {
   document.documentElement.style.setProperty("--hh", h + "px");
 }
 window.addEventListener("resize", updateHeaderHeight);
-// 手機頁首：返回、標題與所在章節、目錄
+// 手機頁首：法規頁是返回、條號搜尋、目錄（下面寫所在章節，只寫名稱）；判解頁是返回、所在段落、段落
+const paintSec = () => ($("#hdbtn").dataset.sec = active.kind === "law" && !active.isCase ? (active.section || "").replace(/^第[^　]+　/, "") : "");
 const HDBTN = { law: "目錄", case: "段落", search: "篩選" };
 function paintHeader() {
   const name = viewName(active);
   $("#navback span").textContent = backName();
+  $("#navback").setAttribute("aria-label", `回到${backName()}`);
   const t = $("#hdtitle");
   t.firstElementChild.textContent = name === "law" || name === "case" ? lawName(active.p) : name === "help" ? "使用說明" : "";
   t.lastElementChild.textContent = active.section || "";
   $("#hdbtn").textContent = HDBTN[name] || "";
+  paintSec();
+  paintJump();
   updateHeaderHeight();
 }
 $("#navback").onclick = () => goBack();
@@ -2557,7 +2638,7 @@ $("#hdbtn").onclick = () => openSheet("side", "toc");
 $("#sidebtn").onclick = () => (document.body.classList.contains("side") ? closeSheets() : openSheet("side"));
 
 /* ---------- 面板（手機從下方出現；中等寬度的左欄從側邊出現） ---------- */
-const LSEG = { law: [["toc", "目錄"], ["open", "已開啟"], ["info", "法規資訊"]], case: [["toc", "段落"], ["open", "已開啟"]], search: [["toc", "篩選"], ["open", "已開啟"]] };
+const LSEG = { law: [["toc", "目錄"], ["info", "法規資訊"]] };
 let sheetFrom = null;
 function openSheet(which, seg = "") {
   hidePop(); hideMenu();
@@ -2568,7 +2649,18 @@ function openSheet(which, seg = "") {
   } else paintRightHead();
   document.body.classList.add(which);
 }
+// 手機讀法規、判解時：分頁列最左邊的「其他法規」，按了頁首換成全站搜尋框，選了就開成新的分頁
+on("#seek", () => { hidePop(); hideMenu(); document.body.classList.add("seeking"); $("#hq").value = ""; $("#hq").focus(); });
+$("#seekoff").onclick = endSeek;
+function endSeek() {
+  if (!document.body.classList.contains("seeking")) return;
+  document.body.classList.remove("seeking");
+  headFind.close();
+  $("#hq").value = "";
+  $("#hq").blur();
+}
 function closeSheets() {
+  endSeek();
   if (!document.body.classList.contains("side") && !document.body.classList.contains("up")) return;
   document.body.classList.remove("side", "up");
   $("#sidebtn").setAttribute("aria-expanded", "false");
@@ -2578,8 +2670,9 @@ function closeSheets() {
 function paintLeftSheet(seg) {
   const rows = LSEG[viewName(active)] || [];
   leftEl.dataset.seg = seg;
-  leftEl.querySelector(".shead h2").textContent = active.kind === "law" ? lawName(active.p) : "搜尋";
+  leftEl.querySelector(".shead h2").textContent = active.kind === "law" ? lawName(active.p) : "篩選";
   leftEl.querySelector(".lseg").innerHTML = rows.map(([v, t]) => `<button role="tab" data-lseg="${v}" aria-selected="${v === seg}">${t}</button>`).join("");
+  leftEl.querySelector(".lseg").hidden = !rows.length;
   if (seg === "info") paintInfo(active);
   leftEl.querySelector(".scroll").scrollTop = 0;
   if (seg === "toc") showCurrentToc();
@@ -2608,10 +2701,10 @@ function paintPeek() {
   peek.hidden = !show;
   if (!show) return;
   peek.querySelector("b").textContent = t.isCase ? "結論與引用" : artTitle(t, t.sel);
-  peek.querySelector("span").textContent = t.isCase ? caseCounts(t) : countsOf(t.law, t.sel).join("　") || "引用與筆記";
+  peek.querySelector("span").innerHTML = cntHTML(t.isCase ? caseCounts(t) : countsOf(t.law, t.sel), "i") || "引用與筆記";
 }
 peek.onclick = () => openSheet("up");
-PHONE.addEventListener("change", () => { closeSheets(); leftEl.dataset.seg = ""; if (S && active === views.search) drawSearch(); if (active === views.crimes) drawCrimes(); if (active === views.cite) drawCite(); updateHeaderHeight(); });
+PHONE.addEventListener("change", () => { closeSheets(); leftEl.dataset.seg = ""; if (S && active === views.search) drawSearch(); if (active === views.crimes) drawCrimes(); if (active === views.cite) drawCite(); paintHeader(); });
 
 /* ---------- 選單 ---------- */
 const menuEl = $("#menu");
@@ -2958,7 +3051,7 @@ async function restoreTabs() {
   let st = null;
   try { st = JSON.parse(localStorage.getItem("lawsearch.tabs") || "null"); } catch (e) { /* 略過 */ }
   if (!st || !Array.isArray(st.tabs) || !st.tabs.length) { restoring = false; return; }
-  // 全部列在「已開啟」，但只有目前這部載入；其他的第一次切過去時才載入
+  // 全部列在分頁，但只有目前這部載入；其他的第一次切過去時才載入
   for (const p of st.tabs.slice(0, MAX_TABS)) {
     if (typeof p !== "string" || tabs.some((t) => t.p === p)) continue;
     if (p[0] === "#" ? /^#[A-Z]+[\d-]+$/.test(p) : BYP.has(p)) addLazyTab(p, st.at && typeof st.at[p] === "string" ? st.at[p] : "");
@@ -3653,13 +3746,25 @@ function countsOf(law, no) {
   if (!law.bc) law.bc = backCounts(law);
   const c = caseRowsFor(law.p, no).length, h = histCount(law.p, no), v = law.hvAll && law.hvAll[no], b = law.bc.get(no) || 0, s = subOrders(law.p, no).length;
   const hist = v ? (v.length > 1 || (v[0] && v[0][3]) ? `沿革 ${v.length}` : "") : h > 1 ? "沿革" : ""; // 只有制定時的版本、又沒有立法理由，就不列
-  return [c ? `判解 ${c}` : "", hist, b ? `引用 ${b}` : "", s ? `子法 ${s}` : ""].filter(Boolean);
+  return [["case", c ? `判解 ${c}` : ""], ["hist", hist], ["back", b ? `引用 ${b}` : ""], ["subs", s ? `子法 ${s}` : ""]].filter((x) => x[1]);
 }
+const cntHTML = (rows, tag = "button") => rows.map(([k, t]) => `<${tag} data-cnt="${k}">${t}</${tag}>`).join("");
+// 條文右上角的「判解 6」「沿革 2」「引用 9」「子法 1」（手機下方的橫條也有）：按了直接打開那一條的那一類資料
+on("[data-cnt]", (b) => {
+  const k = b.dataset.cnt, no = b.closest(".art")?.dataset.no || active.sel, kind = k === "subs" ? "back" : k;
+  if (active.isCase) { crt = kind; paintRight(active); }
+  else if (active.sel !== no) selectArt(active, no, { rt: kind });
+  else { rt = kind; rtSet = true; paintRight(active); }
+  if (phone()) openSheet("up");
+  // 子法列在「引用」的後半，直接捲到那裡
+  const box = phone() ? $("#rightpanes") : rightEl, at = k === "subs" && active.rpane.querySelector("[data-subs]");
+  box.scrollTop = at ? box.scrollTop + at.getBoundingClientRect().top - box.getBoundingClientRect().top - 8 : 0;
+});
 const artTitle = (tab, no) => (tab.law.a.find((x) => x.length > 1 && x[0] === no) || [0, artName(no)])[1];
 function articleHTML(a, law, terms) {
   const [no, label] = a, view = shownVersion(law, a), st = statusParts(law, a, view);
   const body = renderText(view.text, view.refs, terms, true, { del: st.del });
-  return `<section class="art" data-no="${esc(no)}"><div class="arthead"><span class="ck" aria-hidden="true">${ICON.tick}</span><h3 class="artno"><button data-sel aria-pressed="false">${esc(label)}</button></h3>${st.badges}<span class="artend"><span class="cnts">${countsOf(law, no).map((x) => `<span>${x}</span>`).join("")}</span>${noteBtn(law.p, no)}</span></div>${st.leads}<div class="body">${body.html}</div><div class="notebox" hidden></div></section>`;
+  return `<section class="art" data-no="${esc(no)}"><div class="arthead"><span class="ck" aria-hidden="true">${ICON.tick}</span><h3 class="artno"><button data-sel aria-pressed="false">${esc(label)}</button></h3>${st.badges}<span class="artend"><span class="cnts">${cntHTML(countsOf(law, no))}</span>${noteBtn(law.p, no)}</span></div>${st.leads}<div class="body">${body.html}</div><div class="notebox" hidden></div></section>`;
 }
 // 章節：{ t 名稱, lv 層級（0 起）, no 第一條的條號, up 上一層, el }
 function lawHeads(law) {
@@ -3682,7 +3787,7 @@ function renderLawBody(tab) {
   $(".arts", tab.el).innerHTML = h.join("") || `<p class="none">沒有符合「${esc(tab.filter)}」的條文。</p>`;
   const f = $(".found", tab.el);
   f.hidden = !terms.length;
-  f.textContent = `符合 ${n} 條`;
+  f.innerHTML = `符合 ${n} 條<button class="tx" data-widen>在全部法規找「${esc(tab.filter)}」</button>`;
   tab.chaps = [...tab.el.querySelectorAll(".chap")];
   if (tab.sel) markSel(tab);
   if (tab.pick) paintPick();
@@ -3719,7 +3824,7 @@ function addTab(o) {
   tabs.splice(at >= 0 ? at + 1 : tabs.length, 0, tab);
   return tab;
 }
-// 開啟時還原的法規：先列在「已開啟」，第一次切過去才載入（省下載、排版與記憶體）
+// 開啟時還原的法規：先列在分頁，第一次切過去才載入（省下載、排版與記憶體）
 function addLazyTab(p, sel) {
   const el = document.createElement("section");
   el.hidden = true;
@@ -3751,7 +3856,7 @@ async function needHist(tab) {
 function paintCounts(tab) {
   if (!tab.law || !tab.el.isConnected) return;
   tab.el.querySelectorAll(".art").forEach((art) => {
-    const c = art.querySelector(".cnts"), h = countsOf(tab.law, art.dataset.no).map((x) => `<span>${x}</span>`).join("");
+    const c = art.querySelector(".cnts"), h = cntHTML(countsOf(tab.law, art.dataset.no));
     if (c.innerHTML !== h) c.innerHTML = h;
   });
   if (active === tab) { paintPeek(); paintSegCounts(tab); }
@@ -3845,6 +3950,7 @@ function buildLawPage(tab) {
 function findArt(tab, no) { return tab.el.querySelector(`.art[data-no="${CSS.escape(no)}"]`); }
 function markSel(tab) {
   tab.el.querySelectorAll(".art.on").forEach((x) => { x.classList.remove("on"); x.querySelector(".artacts")?.remove(); x.querySelector("[data-sel]").setAttribute("aria-pressed", "false"); });
+  tab.lpane?.querySelectorAll("[data-artgo]").forEach((b) => (b.dataset.artgo === tab.sel ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
   const el = tab.sel && findArt(tab, tab.sel);
   if (!el) return null;
   el.classList.add("on");
@@ -3955,29 +4061,97 @@ on("[data-effswap]", (b) => {
 });
 
 /* ---------- 目錄 ----------
-   章節多的法規只展開目前所在的那一支；讀到哪一節，目錄就跟到哪一節。 */
+   章節多的法規只展開目前所在的那一支；讀到哪一節，目錄就跟到哪一節。沒有分章節的法規，列出每一條的開頭。 */
 function buildToc(tab) {
-  const box = pane(tab, "l");
-  box.innerHTML = `<section class="toc" aria-label="目錄"><h2 class="lbl">${tab.heads.length ? "目錄" : "條文"}</h2>${fieldHTML("", `在${tab.law.name}中搜尋，或輸入條號`, "條號或文字")}<div class="tocl"></div></section>`;
-  const q = box.querySelector("input");
-  onType(q, (v) => {
-    const raw = v.trim(), c = LawCore.parseCitation(raw);
-    // 條號（184、第184條、一百八十四、§184Ⅰ、247-1）直接跳過去；只有國字數字時至少兩個字，避免把「一」當條號
-    if (c && !c.law && (c.explicit || raw.replace(/\s/g, "").length >= 2 || /^\d$/.test(raw)) && tab.law.a.some((a) => a.length > 1 && a[0] === c.no)) {
+  const has = tab.heads.length > 0, rows = has ? "" : tab.law.a.map(([no, , text]) => `<button class="li one" data-artgo="${esc(no)}"><b>${artName(no)}</b><span>${esc(text.replace(/\s+/g, " ").slice(0, 40))}</span></button>`).join("");
+  pane(tab, "l").innerHTML = `<section class="toc" aria-label="目錄"><h2 class="lbl">${has ? "目錄" : "條文"}</h2><div class="tocl">${rows}</div></section>`;
+}
+on("[data-artgo]", (b) => { closeSheets(); focusArticle(active, b.dataset.artgo); });
+// 在這部法規找不到時，改到全部法規找；一條都沒有的篩選不留著，回來時才不會是空的
+on("[data-widen]", () => { const q = active.filter; if (!active.el.querySelector(".art")) setFilter(active, ""); direct(q); });
+function setFilter(tab, v) { tab.filter = v; paintJump(); renderLawBody(tab); paintToc(tab, true); }
+
+/* ---------- 這部法規的條號搜尋（頁首） ----------
+   所有法規共用一格：打條號就跳過去，打文字就只留下有這些字的條文。
+   電腦：在法規頁不用點，直接打數字也會跳；焦點不進輸入框，所以開著注音輸入法也能打。
+   手機：先出現數字鍵盤（184.1 就是第 184-1 條），要搜文字時按「改搜文字」。 */
+const jq = $("#jq"), jform = $("#jform");
+let jSeen = "", jWords = false, jAt = 0, jLive = 0; // 已處理的內容、手機用文字鍵盤、最後輸入的時間、直接打數字的計時
+const jTab = () => (active.kind === "law" && !active.isCase && active.law ? active : null);
+function paintJump() {
+  // 條號跳過去就清掉，篩選的文字留著
+  if (document.activeElement !== jq && !jLive) { jq.value = jSeen = active.filter || ""; jWords = !!active.filter; }
+  paintKeys();
+}
+function paintKeys() {
+  const on = document.activeElement === jq, num = phone() && !jWords;
+  jq.inputMode = num ? "decimal" : "text";
+  jq.placeholder = !phone() ? "直接打條號，或搜尋這部法規的文字" : !on ? "條號或文字" : num ? "條號" : "條文裡的字";
+  $("#jkey").textContent = num ? "改搜文字" : "改打條號";
+  $("#hq").placeholder = phone() ? "民184、法規名稱或關鍵字" : "搜尋全部法規：民184、名稱或關鍵字";
+}
+function runJump() {
+  const tab = jTab(), v = jq.value;
+  if (!tab || v === jSeen) return;
+  jSeen = v;
+  // 184.1、184之1 就是 184-1；還沒打完的「184-」先當 184
+  const raw = v.trim().replace(/^(\d+)[.．。\-－之](\d*)$/, (m, a, b) => (b ? `${a}-${b}` : a)), c = LawCore.parseCitation(raw);
+  if (/^[第§]+$/.test(raw)) return;
+  // 條號（184、第184條、一百八十四、§184Ⅰ、247-1）直接跳過去；只有國字數字時至少兩個字，避免把「一」當條號
+  if (c && !c.law && (c.explicit || raw.replace(/\s/g, "").length >= 2)) {
+    if (tab.law.a.some((a) => a.length > 1 && a[0] === c.no)) {
       if (tab.filter) { tab.filter = ""; renderLawBody(tab); paintToc(tab, true); }
       focusArticle(tab, c.no, "", c);
-      q.focus({ preventScroll: true });
+      // 停一下就選起來，接著打下一個條號會直接取代
+      setTimeout(() => { if (document.activeElement === jq && jq.value === v) jq.select(); }, 2500);
       return;
     }
-    if (raw === tab.filter) return;
-    tab.filter = raw;
-    renderLawBody(tab);
-    paintToc(tab, true);
-    window.scrollTo(0, 0);
-  }, 260);
-  q.addEventListener("keydown", (e) => { if (e.key === "Enter" && phone() && !e.isComposing) { q.blur(); closeSheets(); } });
+    if (/^\d+(-\d+)?$/.test(raw)) { toast(`${tab.law.name}沒有${artName(c.no)}`); return; }
+  }
+  if (raw === tab.filter) return;
+  tab.filter = raw;
+  renderLawBody(tab);
+  paintToc(tab, true);
+  window.scrollTo(0, 0);
 }
-function setFilter(tab, v) { tab.filter = v; const q = tab.lpane?.querySelector("input"); if (q) q.value = v; renderLawBody(tab); paintToc(tab, true); }
+function endJump() {
+  clearTimeout(jLive);
+  jLive = 0;
+  jform.classList.remove("live");
+  if (document.activeElement === jq) jq.blur();
+}
+onType(jq, runJump, 260);
+jq.addEventListener("input", () => (jAt = Date.now()));
+jq.addEventListener("focus", () => { document.body.classList.add("jumping"); paintJump(); });
+jq.addEventListener("blur", () => { runJump(); document.body.classList.remove("jumping"); paintJump(); });
+jform.onsubmit = (e) => { e.preventDefault(); jq.blur(); };
+$("#jdone").onclick = () => jq.blur();
+$("#jkey").addEventListener("pointerdown", (e) => e.preventDefault()); // 按的時候鍵盤不要先收起來
+$("#jkey").onclick = () => {
+  const words = !jWords;
+  if (active.filter) setFilter(active, "");
+  jq.blur();
+  jWords = words;
+  paintKeys(); // 先換好鍵盤的種類，再取得焦點
+  jq.focus();
+};
+// 開始捲動條文就是看完了：收起鍵盤，下次直接打新的條號
+for (const ev of ["wheel", "touchmove"]) app.addEventListener(ev, () => { if (document.activeElement === jq && Date.now() - jAt > 800) jq.blur(); }, { passive: true });
+document.addEventListener("keydown", (e) => {
+  const d = /^(?:Digit|Numpad)(\d)$/.exec(e.code || "");
+  if ((!d && !jLive) || !jTab() || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.target.closest?.("input, textarea, select, dialog, [contenteditable]")) return;
+  let v = jLive ? jq.value : "";
+  if (d) v += d[1];
+  else if (/^(Minus|NumpadSubtract|Period|NumpadDecimal)$/.test(e.code)) v += "-";
+  else if (e.code === "Backspace") v = v.slice(0, -1);
+  else return;
+  e.preventDefault();
+  hidePop(); hideMenu();
+  clearTimeout(jLive);
+  jLive = setTimeout(() => { runJump(); jLive = setTimeout(() => { endJump(); paintJump(); }, 1400); }, 260);
+  jform.classList.add("live");
+  jq.value = v;
+});
 function paintToc(tab, force) {
   const box = tab.lpane?.querySelector(".tocl"), H = tab.heads;
   if (!box || !H.length) return;
@@ -3988,7 +4162,7 @@ function paintToc(tab, force) {
   box.dataset.key = key;
   box.innerHTML = H.map((h, i) => (all || chain.has(h.up) ? `<button class="li" data-chapgo="${i}" style="--lv: ${h.lv}"${i === tab.cur && !tab.filter ? ' aria-current="true"' : ""}><span>${esc(h.t)}</span><i>${esc(h.no)}</i></button>` : "")).join("");
   tab.section = tab.filter || tab.cur < 0 ? "" : H[tab.cur].t;
-  if (active === tab) { $("#hdtitle").lastElementChild.textContent = tab.section; if (!leftEl.matches(":hover")) showCurrentToc(); }
+  if (active === tab) { paintSec(); if (!leftEl.matches(":hover")) showCurrentToc(); }
 }
 function showCurrentToc() {
   const it = active.lpane?.querySelector('[aria-current="true"]'), box = phone() ? leftEl.querySelector(".scroll") : leftEl;
@@ -4304,8 +4478,8 @@ function backPane(tab, no, box) {
   };
   const sub = (c) => { const e = BYP.get(c), u = (AUTH.up[c] || []).find((z) => z[0] === tab.p && z[1] === no) || []; return `<button class="irow" data-open="${esc(c)}"><span class="h"><b>${esc(e.name)}</b>${ICON.chev}</span><span class="m">${u[2] ? `第 ${+u[2]} 項・` : ""}${lawLine(e)}</span></button>`; };
   box.innerHTML = group("準用這一條", rows.filter((r) => r.ap), "ap") + group("提到這一條", rows.filter((r) => !r.ap), "men")
-    + (auth.length ? `<h3 class="ilbl">依這一條授權訂定的命令</h3>${auth.map(sub).join("")}` : "")
-    + (basis.length ? `<h3 class="ilbl">寫明依這一條訂定的命令</h3><p class="ip m">這一條本身沒有授權訂定命令的文字。</p>${basis.map(sub).join("")}` : "")
+    + (auth.length ? `<h3 class="ilbl" data-subs>依這一條授權訂定的命令</h3>${auth.map(sub).join("")}` : "")
+    + (basis.length ? `<h3 class="ilbl" data-subs>寫明依這一條訂定的命令</h3><p class="ip m">這一條本身沒有授權訂定命令的文字。</p>${basis.map(sub).join("")}` : "")
     || `<p class="inone">沒有其他條文引用這一條。</p>`;
   box.querySelector(".ilbl")?.classList.add("first");
 }
@@ -4687,7 +4861,7 @@ function copyCase(b) {
 /* 右欄：結論、引用、被引用、筆記 */
 let crt = "main";
 const caseNet = (id) => ({ cites: [...((CREFS && CREFS.cites && CREFS.cites[id]) || [])], by: [...(citedByMap().get(id) || [])] });
-const caseCounts = (tab) => { const n = caseNet(tab.p.slice(1)); return [`引用 ${n.cites.length}`, `被引用 ${n.by.length}`].join("　"); };
+const caseCounts = (tab) => { const n = caseNet(tab.p.slice(1)); return [["cites", `引用 ${n.cites.length}`], ["by", `被引用 ${n.by.length}`]]; };
 function paintCaseRight(tab) {
   const box = pane(tab, "r");
   if (!tab.c) { box.innerHTML = ""; return; }
@@ -5481,14 +5655,14 @@ window.addEventListener("scroll", () => {
   const hand = (x) => `<svg width="26" height="44" viewBox="0 0 26 44" aria-hidden="true">${r(0, 0, 26, 44, "g", 5)}${x}</svg>`;
   const DESK = [
     [win({ r: 1 }), "條文的資料在右邊", "點一條條文，右側就列出它的判解、沿革、引用和筆記。"],
-    [win({ l: 1 }), "開過的法規在左邊", "上方的分頁改成左側的「已開啟」，下面接著目錄。"],
+    [win({ x: r(2, 4, 8, 4, "a", 1) + r(11, 4, 8, 4, "a", 1) + r(35, 4, 11, 4, "a", 1) }), "開過的法規在最上面", "一部一個分頁。讀法規時，右邊那一格可以直接打條號。"],
     [win({ x: r(13, 1, 16, 4, "a") }), "打條號直接開啟", "在上方打「民184」，先看到內容，按 Enter 就到那一條。"],
     [win({ x: r(24, 11, 7, 3, "a", 1.5) }), "列印移到「法規資訊」", "就在法規名稱旁邊，立法沿革、準用和子法也在裡面。"],
     [win({ x: r(37, 12, 9, 2, "a", 1) + r(37, 16, 6, 2, "a", 1) + r(37, 20, 9, 2, "a", 1) }), "沿革和筆記少按一步", "沿革直接標出每次改了哪些字，筆記寫完會自動儲存。"],
   ];
   const HAND = [
     [hand(r(2, 33, 22, 8, "a")), "條文的資料在下面", "點一條條文，再按下方的橫條，就看得到判解、沿革、引用和筆記。"],
-    [hand(r(15, 5, 8, 4, "a")), "目錄在右上角", "已開啟的法規和法規資訊也在裡面。"],
+    [hand(r(2, 3, 9, 4, "a", 1) + r(12, 3, 9, 4, "a", 1) + r(4, 9, 13, 4, "a", 1)), "條號和開過的法規在上方", "打條號就跳到那一條，點分頁就換一部，按「其他法規」找別部。目錄和法規資訊在右上角。"],
     [hand([0, 1, 2, 3, 4].map((i) => `<circle class="a" cx="${(4.6 + i * 4.2).toFixed(1)}" cy="38" r="1.5"/>`).join("")), "主要功能在最下面", "查詢、判解、罪名、辨識和筆記都在這裡。"],
     [hand(r(3, 9, 20, 5, "a")), "打條號直接開啟", "打「民184」，先看到內容，再點一下前往。"],
     [hand(r(5, 24, 16, 2, "a", 1) + r(5, 28, 11, 2, "a", 1) + r(5, 32, 16, 2, "a", 1)), "沿革和筆記少按一步", "沿革直接標出每次改了哪些字，筆記寫完會自動儲存。"],
