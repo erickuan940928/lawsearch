@@ -201,7 +201,7 @@ body:not([data-view="law"]) .jump { display: none; }
 .jump .field input { font-size: 14px; }
 .jump.live .field { box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft); }
 .jump .ss { flex: none; font-size: 16px; line-height: 1; font-weight: 600; color: var(--accent); }
-.jkey, .jdone, .seek, .seekoff { display: none; }
+.jkey, .jdone, .seek, .seekoff, #jw { display: none; }
 .found .tx { margin-left: 4px; font-size: 13px; line-height: 18px; font-weight: 400; white-space: normal; overflow-wrap: anywhere; }
 body:not(.notes-on) .needs-notes, body:not(.notes-on) [data-nav="notes"] { display: none !important; }
 /* 搜尋建議 */
@@ -616,8 +616,12 @@ body.offline .term, body.offline a[target="_blank"] { pointer-events: none; opac
   body[data-view="law"] .hdtitle, body[data-view="law"] .navback span { display: none; }
   body[data-view="law"] .navback { justify-content: center; width: 40px; padding: 0 8px 0 4px; }
   .jump { display: flex; align-items: center; height: 50px; }
-  .jump .field { flex: 1 1 0; min-width: 0; height: 40px; padding: 0 12px; border-radius: 12px; }
+  .jump .field { position: relative; flex: 1 1 0; min-width: 0; height: 40px; padding: 0 12px; border-radius: 12px; }
   .jump .field input { font-size: 17px; }
+  /* 條號、文字各有一個輸入框；沒在用的那一個是空的，蓋在右邊「改搜文字」的字上面，點那幾個字就是點到它 */
+  #jw { display: block; }
+  .jump:not(.words) #jw, .jump.words #jq { position: absolute; top: -5px; right: 0; z-index: 1; width: 78px; height: 50px; pointer-events: none; cursor: pointer; }
+  body.jumping .jump #jw, body.jumping .jump #jq { pointer-events: auto; }
   /* 讀法規、判解時找別的：按分頁列最左邊的「其他法規」，頁首換成全站搜尋框（高度不變，內文不會跳動） */
   body:is([data-view="law"], [data-view="case"]) .seek { display: inline-flex; margin-left: 16px; }
   .seek .mg { color: inherit; }
@@ -891,7 +895,7 @@ body.offline .term, body.offline a[target="_blank"] { pointer-events: none; opac
       <div id="tabbar" class="tabs" role="group" aria-label="已開啟的法規和判解"></div>
     </div>
     <form id="jform" class="jump" role="search">
-      <div class="field"><b class="ss" aria-hidden="true">§</b><input id="jq" type="search" aria-label="在這部法規中搜尋條號或文字" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><button type="button" id="jkey" class="jkey">改搜文字</button></div>
+      <div class="field"><b class="ss" aria-hidden="true">§</b><input id="jq" type="search" aria-label="在這部法規中搜尋條號或文字" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><input id="jw" type="search" inputmode="text" aria-label="在這部法規中搜尋文字" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"><span id="jkey" class="jkey" aria-hidden="true">改搜文字</span></div>
       <button type="button" id="jdone" class="jdone">完成</button>
     </form>
   </div>
@@ -4074,24 +4078,32 @@ function setFilter(tab, v) { tab.filter = v; paintJump(); renderLawBody(tab); pa
 /* ---------- 這部法規的條號搜尋（頁首） ----------
    所有法規共用一格：打條號就跳過去，打文字就只留下有這些字的條文。
    電腦：在法規頁不用點，直接打數字也會跳；焦點不進輸入框，所以開著注音輸入法也能打。
-   手機：先出現數字鍵盤（184.1 就是第 184-1 條），要搜文字時按「改搜文字」。 */
-const jq = $("#jq"), jform = $("#jform");
-let jSeen = "", jWords = false, jAt = 0, jLive = 0; // 已處理的內容、手機用文字鍵盤、最後輸入的時間、直接打數字的計時
+   手機：先出現數字鍵盤（184.1 就是第 184-1 條），要搜文字時按「改搜文字」。
+   手機的條號（jq）和文字（jw）是兩個輸入框，鍵盤各自固定，手指直接點到另一個輸入框，iPhone 就會換成它的鍵盤。
+   由程式改鍵盤種類或移動游標都不可靠（2026-12-24 在 iPhone 上試過沒有用；另見 WebKit 247374），所以這裡不要用 focus()。電腦只用 jq。 */
+const jq = $("#jq"), jw = $("#jw"), jform = $("#jform");
+let jSeen = "", jWords = false, jAt = 0, jLive = 0; // 已處理的內容、手機正在用文字那一格、最後輸入的時間、直接打數字的計時
 const jTab = () => (active.kind === "law" && !active.isCase && active.law ? active : null);
+const jBox = () => (jWords ? jw : jq), jOn = () => document.activeElement === jq || document.activeElement === jw;
+const jOff = () => { if (jOn()) document.activeElement.blur(); };
 function paintJump() {
+  if (document.activeElement === jw && !phone()) return jOff(); // 手機轉成橫的，版面變寬：文字那一格不見了，先收起來
   // 條號跳過去就清掉，篩選的文字留著
-  if (document.activeElement !== jq && !jLive) { jq.value = jSeen = active.filter || ""; jWords = !!active.filter; }
+  if (!jOn() && !jLive) { jWords = phone() && !!active.filter; jBox().value = jSeen = active.filter || ""; }
   paintKeys();
 }
 function paintKeys() {
-  const on = document.activeElement === jq, num = phone() && !jWords;
-  jq.inputMode = num ? "decimal" : "text";
-  jq.placeholder = !phone() ? "直接打條號，或搜尋這部法規的文字" : !on ? "條號或文字" : num ? "條號" : "條文裡的字";
-  $("#jkey").textContent = num ? "改搜文字" : "改打條號";
+  jform.classList.toggle("words", jWords);
+  (jWords ? jq : jw).value = ""; // 蓋在字上面的那一格要是空的
+  const mode = phone() ? "decimal" : "text";
+  if (jq.inputMode !== mode) jq.inputMode = mode; // 設一樣的值，iPhone 也會重新載入鍵盤
+  jq.placeholder = !phone() ? "直接打條號，或搜尋這部法規的文字" : jWords ? "" : jOn() ? "條號" : "條號或文字";
+  jw.placeholder = jWords ? "條文裡的字" : "";
+  $("#jkey").textContent = jWords ? "改打條號" : "改搜文字";
   $("#hq").placeholder = phone() ? "民184、法規名稱或關鍵字" : "搜尋全部法規：民184、名稱或關鍵字";
 }
 function runJump() {
-  const tab = jTab(), v = jq.value;
+  const tab = jTab(), box = jBox(), v = box.value;
   if (!tab || v === jSeen) return;
   jSeen = v;
   // 184.1、184之1 就是 184-1；還沒打完的「184-」先當 184
@@ -4103,7 +4115,7 @@ function runJump() {
       if (tab.filter) { tab.filter = ""; renderLawBody(tab); paintToc(tab, true); }
       focusArticle(tab, c.no, "", c);
       // 停一下就選起來，接著打下一個條號會直接取代
-      setTimeout(() => { if (document.activeElement === jq && jq.value === v) jq.select(); }, 2500);
+      setTimeout(() => { if (document.activeElement === box && box.value === v) box.select(); }, 2500);
       return;
     }
     if (/^\d+(-\d+)?$/.test(raw)) { toast(`${tab.law.name}沒有${artName(c.no)}`); return; }
@@ -4118,33 +4130,33 @@ function endJump() {
   clearTimeout(jLive);
   jLive = 0;
   jform.classList.remove("live");
-  if (document.activeElement === jq) jq.blur();
+  jOff();
 }
-onType(jq, runJump, 260);
-jq.addEventListener("input", () => (jAt = Date.now()));
-jq.addEventListener("focus", () => { document.body.classList.add("jumping"); paintJump(); });
-jq.addEventListener("blur", () => { runJump(); document.body.classList.remove("jumping"); paintJump(); });
-jform.onsubmit = (e) => { e.preventDefault(); jq.blur(); };
-$("#jdone").onclick = () => jq.blur();
-$("#jkey").addEventListener("pointerdown", (e) => e.preventDefault()); // 按的時候鍵盤不要先收起來
-$("#jkey").onclick = () => {
-  const words = !jWords, t = document.createElement("input");
-  if (active.filter) setFilter(active, "");
-  // 鍵盤開著時，同一格換了種類 iPhone 也不會換鍵盤：游標先移到一個看不見的輸入框，再移回來
-  t.inputMode = words ? "text" : "decimal";
-  t.tabIndex = -1;
-  t.style.cssText = "position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; font-size: 16px";
-  document.body.append(t);
-  t.focus({ preventScroll: true });
-  requestAnimationFrame(() => {
-    jWords = words;
-    paintKeys(); // 先換好鍵盤的種類，再取得焦點
-    jq.focus({ preventScroll: true });
-    t.remove();
+for (const box of [jq, jw]) {
+  onType(box, runJump, 260);
+  box.addEventListener("input", () => (jAt = Date.now()));
+  box.addEventListener("focus", () => {
+    document.body.classList.add("jumping");
+    if (phone() && jWords !== (box === jw)) { // 點了另一格：換成那一種，從空的開始
+      jWords = box === jw;
+      jSeen = "";
+      if (active.filter) setFilter(active, "");
+    }
+    paintJump();
   });
-};
+  box.addEventListener("blur", (e) => {
+    runJump();
+    if (e.relatedTarget === jq || e.relatedTarget === jw) return; // 換到另一格，還在輸入
+    document.body.classList.remove("jumping");
+    paintJump();
+  });
+  // 鍵盤上的「完成」。選字中的 Enter 不算（Safari 選字時的 keyCode 是 229）
+  box.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); jOff(); } });
+}
+jform.onsubmit = (e) => { e.preventDefault(); jOff(); };
+$("#jdone").onclick = jOff;
 // 開始捲動條文就是看完了：收起鍵盤，下次直接打新的條號
-for (const ev of ["wheel", "touchmove"]) app.addEventListener(ev, () => { if (document.activeElement === jq && Date.now() - jAt > 800) jq.blur(); }, { passive: true });
+for (const ev of ["wheel", "touchmove"]) app.addEventListener(ev, () => { if (Date.now() - jAt > 800) jOff(); }, { passive: true });
 document.addEventListener("keydown", (e) => {
   const d = /^(?:Digit|Numpad)(\d)$/.exec(e.code || "");
   if ((!d && !jLive) || !jTab() || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.target.closest?.("input, textarea, select, dialog, [contenteditable]")) return;
@@ -4157,7 +4169,7 @@ document.addEventListener("keydown", (e) => {
   else return;
   e.preventDefault();
   hidePop(); hideMenu();
-  if (!jLive) document.activeElement?.blur(); // 離開剛才按過的按鈕，打完按 Enter 才不會又按到它
+  if (!jLive) { document.activeElement?.blur(); jWords = false; paintKeys(); } // 離開剛才按過的按鈕，打完按 Enter 才不會又按到它
   clearTimeout(jLive);
   jLive = setTimeout(() => { runJump(); jLive = setTimeout(() => { endJump(); paintJump(); }, 1400); }, 260);
   jform.classList.add("live");
